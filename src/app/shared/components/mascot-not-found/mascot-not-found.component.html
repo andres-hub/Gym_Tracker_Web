@@ -1,0 +1,70 @@
+<div
+  class="mascot-not-found"
+  [class.mascot-not-found--ready]="ready"
+  [class.mascot-not-found--paused]="paused"
+  aria-hidden="true"
+>
+  <!-- A — brazos abajo (reutilizada). Primera visible y candidata a LCP. -->
+  <img
+    #down
+    class="mascot-not-found__layer mascot-not-found__layer--down"
+    src="/assets/mascot/mascot-front-down.png"
+    alt=""
+    aria-hidden="true"
+    width="1024"
+    height="1536"
+    decoding="async"
+    loading="eager"
+    fetchpriority="high"
+    draggable="false"
+    (error)="onLayerError($event)"
+  />
+
+  <!-- B — brazos subidos. -->
+  <img
+    #mid
+    class="mascot-not-found__layer mascot-not-found__layer--mid"
+    src="/assets/mascot/mascot-notfound-mid.png"
+    alt=""
+    aria-hidden="true"
+    width="1024"
+    height="1536"
+    decoding="async"
+    loading="eager"
+    fetchpriority="low"
+    draggable="false"
+    (error)="onLayerError($event)"
+  />
+
+  <!-- C — pose de duda. -->
+  <img
+    #doubt
+    class="mascot-not-found__layer mascot-not-found__layer--doubt"
+    src="/assets/mascot/mascot-notfound-doubt.png"
+    alt=""
+    aria-hidden="true"
+    width="1024"
+    height="1536"
+    decoding="async"
+    loading="eager"
+    fetchpriority="low"
+    draggable="false"
+    (error)="onLayerError($event)"
+  />
+
+  <!-- D — signo «?» recortado a su caja, posicionado en porcentajes. -->
+  <img
+    #question
+    class="mascot-not-found__sign"
+    src="/assets/mascot/mascot-notfound-question.png"
+    alt=""
+    aria-hidden="true"
+    width="143"
+    height="192"
+    decoding="async"
+    loading="eager"
+    fetchpriority="low"
+    draggable="false"
+    (error)="onLayerError($event)"
+  />
+</div>

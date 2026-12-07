@@ -1,0 +1,229 @@
+@use '../../../../styles/mixins' as ds;
+
+// Listado de rutinas — ANG-009.
+// Una sola columna centrada; FAB fijo sobre la bottom-nav móvil.
+
+:host {
+  display: block;
+}
+
+.list-routines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding-block-end: 4.5rem;
+}
+
+.list-routines__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.list-routines__search {
+  width: 100%;
+  max-width: 30rem;
+}
+
+.list-routines__empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+// Tarjeta del empty state con la composición del hero de creación (D5).
+.list-routines__hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--color-brand-primary) 8%, var(--color-bg-surface));
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-brand-primary) 12%, var(--color-bg-surface)),
+    var(--color-bg-surface) 64%
+  );
+  border: 1px solid color-mix(in srgb, var(--color-brand-primary) 24%, var(--color-border-default));
+  border-radius: var(--radius-lg);
+}
+
+.list-routines__hero-copy {
+  min-width: 0;
+}
+
+.list-routines__hero-kicker {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-family-display);
+  font-size: clamp(1.75rem, 6vw, 2.75rem);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-primary);
+
+  span {
+    color: var(--color-brand-primary);
+  }
+}
+
+:host-context([data-theme='dark']) .list-routines__hero-kicker span {
+  color: var(--color-brand-accent);
+}
+
+.list-routines__hero-text {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.list-routines__empty-title {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--font-size-h2);
+  line-height: var(--line-height-tight);
+}
+
+.list-routines__empty-message {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-secondary);
+}
+
+.list-routines__cta {
+  white-space: nowrap;
+}
+
+.list-routines__mascot {
+  width: clamp(6rem, 24vw, 11rem);
+  height: auto;
+  align-self: end;
+  justify-self: end;
+}
+
+.list-routines__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list-routines__results {
+  min-width: 0;
+}
+
+.list-routines__item {
+  min-width: 0;
+}
+
+.list-routines__sentinel {
+  width: 100%;
+  height: 1px;
+}
+
+.list-routines__delete-description {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.list-routines__delete-hint {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.list-routines__modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.list-routines__start-error {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--color-state-error);
+  border-radius: var(--radius-md);
+  background-color: var(--color-state-error-bg);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-small);
+}
+
+.list-routines__active-notice {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid color-mix(
+    in srgb,
+    var(--color-brand-primary) 28%,
+    var(--color-border-default)
+  );
+  border-radius: var(--radius-md);
+  background-color: color-mix(
+    in srgb,
+    var(--color-brand-primary) 8%,
+    var(--color-bg-surface)
+  );
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.list-routines__fab {
+  position: fixed;
+  z-index: 20;
+  inset-inline-end: var(--space-4);
+  inset-block-end: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-full);
+  background: var(--gradient-brand);
+  color: var(--color-text-on-accent);
+  box-shadow: var(--shadow-md), 0 10px 26px color-mix(in srgb, var(--color-brand-primary) 30%, transparent);
+  text-decoration: none;
+  transition:
+    filter var(--duration-fast) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-standard);
+
+  &:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+
+  @include ds.reduced-motion {
+    transition: none;
+    transform: none;
+  }
+}
+
+@include ds.md {
+  .list-routines__fab {
+    inset-block-end: var(--space-6);
+    inset-inline-end: var(--space-6);
+  }
+}
+
+// ANG-024 (D1/T-ANG024-07): cabecera y buscador fijos; la lista (con su
+// centinela y spinner) es la única región desplazable en modo viewport.
+@include ds.md-viewport {
+  :host {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .list-routines {
+    padding-block-end: 0;
+  }
+
+  .list-routines__results {
+    padding-block-end: var(--space-4);
+  }
+}

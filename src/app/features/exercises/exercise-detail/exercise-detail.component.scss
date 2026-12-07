@@ -1,0 +1,173 @@
+@use '../../../../styles/mixins' as ds;
+
+// Detalle de ejercicio — ANG-026.
+
+:host {
+  display: block;
+}
+
+.exercise-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+}
+
+.exercise-detail__back {
+  align-self: flex-start;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-text-primary);
+    text-decoration: underline;
+  }
+}
+
+.exercise-detail__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.exercise-detail__title {
+  margin: 0;
+  font-size: var(--font-size-h1);
+}
+
+.exercise-detail__meta {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.exercise-detail__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.exercise-detail__media {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* Ancho definido para que el componente no colapse dentro del flex. */
+.exercise-detail__media app-exercise-demo {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+}
+
+.exercise-detail__poster {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  opacity: 0.9;
+}
+
+.exercise-detail__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.exercise-detail__description {
+  margin: 0;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+}
+
+.exercise-detail__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.exercise-detail__block-title {
+  margin: 0;
+  font-size: var(--font-size-h3);
+}
+
+.exercise-detail__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.exercise-detail__tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--color-brand-primary);
+  border: 1px solid color-mix(in srgb, var(--color-brand-accent) 40%, transparent);
+
+  &--secondary {
+    color: var(--color-text-secondary);
+    border-color: var(--color-border-default);
+  }
+}
+
+:host-context([data-theme='dark']) .exercise-detail__tag {
+  color: var(--color-brand-accent);
+}
+
+.exercise-detail__equipment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exercise-detail__equipment-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 14px;
+}
+
+.exercise-detail__badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-default);
+}
+
+.exercise-detail__note {
+  font-size: 12px;
+  color: var(--color-text-placeholder);
+}
+
+.exercise-detail__video {
+  align-self: flex-start;
+  font-size: 14px;
+  color: var(--color-brand-accent);
+}
+
+@include ds.md {
+  .exercise-detail__body {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+
+  .exercise-detail__media {
+    flex: 0 0 320px;
+  }
+
+  .exercise-detail__info {
+    flex: 1 1 auto;
+  }
+}

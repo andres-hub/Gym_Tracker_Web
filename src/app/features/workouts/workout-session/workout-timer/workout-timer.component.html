@@ -1,0 +1,99 @@
+<section
+  class="workout-session__timer"
+  [attr.data-phase]="phase"
+  role="group"
+  aria-label="Temporizador del entrenamiento"
+>
+  <div class="workout-session__timer-info">
+    @switch (phase) {
+      @case ('prep') {
+        <p class="workout-session__timer-kicker">Inicia entrenamiento · Prepárate</p>
+        <p class="workout-session__timer-clock" role="timer" aria-live="off">
+          {{ prepLabel }}
+        </p>
+      }
+      @case ('executing') {
+        <p class="workout-session__timer-kicker">
+          En ejecución · Serie {{ currentSetNumber }}
+        </p>
+        <p class="workout-session__timer-clock" role="timer" aria-live="off">
+          {{ elapsedLabel }}
+        </p>
+      }
+      @case ('rest') {
+        <p class="workout-session__timer-kicker">Descanso</p>
+        <p class="workout-session__timer-clock" role="timer" aria-live="off">
+          {{ restLabel }}
+        </p>
+      }
+      @case ('exerciseComplete') {
+        <p class="workout-session__timer-kicker">Ejercicio completado</p>
+        <p class="workout-session__timer-hint">
+          Desliza al siguiente ejercicio con series pendientes para continuar.
+        </p>
+      }
+    }
+
+    @if (restFinishedMessage) {
+      <p class="workout-session__timer-message" role="status">
+        {{ restFinishedMessage }}
+      </p>
+    }
+  </div>
+
+  @if (phase === 'prep') {
+    <div class="workout-session__timer-actions">
+      <button
+        type="button"
+        class="workout-session__timer-action"
+        [disabled]="actionsDisabled"
+        (click)="adjustPrep.emit(-10)"
+      >
+        −10 s
+      </button>
+      <button
+        type="button"
+        class="workout-session__timer-action"
+        [disabled]="actionsDisabled"
+        (click)="adjustPrep.emit(10)"
+      >
+        +10 s
+      </button>
+      <button
+        type="button"
+        class="workout-session__timer-action workout-session__timer-action--primary"
+        [disabled]="actionsDisabled"
+        (click)="skipPrep.emit()"
+      >
+        Saltar
+      </button>
+    </div>
+  } @else if (phase === 'rest') {
+    <div class="workout-session__timer-actions">
+      <button
+        type="button"
+        class="workout-session__timer-action"
+        [disabled]="actionsDisabled"
+        (click)="adjustRest.emit(-15)"
+      >
+        −15 s
+      </button>
+      <button
+        type="button"
+        class="workout-session__timer-action"
+        [disabled]="actionsDisabled"
+        (click)="adjustRest.emit(15)"
+      >
+        +15 s
+      </button>
+      <button
+        type="button"
+        class="workout-session__timer-action workout-session__timer-action--primary"
+        [disabled]="actionsDisabled"
+        (click)="skipRest.emit()"
+      >
+        Saltar
+      </button>
+    </div>
+  }
+</section>

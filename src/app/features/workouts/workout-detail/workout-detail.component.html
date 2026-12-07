@@ -1,0 +1,121 @@
+<section
+  class="workout-detail"
+  role="region"
+  aria-label="Contenido del entrenamiento"
+  tabindex="-1"
+  appScrollableRegion
+  [attr.aria-busy]="phase === 'loading' ? 'true' : null"
+>
+  <p class="visually-hidden" role="status" aria-live="polite">
+    {{ announcement }}
+  </p>
+
+  @if (phase === 'loading') {
+    <app-spinner label="Cargando el detalle del entrenamiento…" />
+  } @else if (phase === 'notFound' || phase === 'invalidId') {
+    <app-error-state
+      [title]="errorTitle"
+      [message]="errorMessage"
+      [showRetry]="false"
+      imageSrc=""
+    />
+  } @else if (phase === 'error') {
+    <app-error-state
+      [title]="errorTitle"
+      [message]="errorMessage"
+      imageSrc=""
+      (retry)="load()"
+    />
+  } @else if (phase === 'empty') {
+    <app-empty-state
+      title="Este entrenamiento no tiene series registradas"
+      imageSrc=""
+    />
+  } @else if (showCarousel) {
+    <div class="workout-detail__summary-link">
+      <app-button
+        variant="secondary"
+        [routerLink]="['/workouts', workoutId, 'summary']"
+      >
+        Ver resumen por músculo
+      </app-button>
+    </div>
+
+    <div class="workout-detail__carousel-head">
+      <p class="workout-detail__position">
+        Ejercicio {{ activeIndex + 1 }} de {{ totalExercises }}
+      </p>
+      <div class="workout-detail__segments" aria-hidden="true">
+        @for (slide of exercises; track slide.exerciseId; let index = $index) {
+          <span
+            class="workout-detail__segment"
+            [class.workout-detail__segment--active]="index === activeIndex"
+          ></span>
+        }
+      </div>
+    </div>
+
+    <div
+      class="workout-detail__carousel"
+      role="group"
+      aria-label="Ejercicios del entrenamiento"
+      aria-describedby="workout-detail-carousel-hint"
+      tabindex="0"
+      (keydown)="onCarouselKeydown($event)"
+      (pointerdown)="onCarouselPointerDown($event)"
+      (pointermove)="onCarouselPointerMove($event)"
+      (pointerup)="onCarouselPointerUp($event)"
+      (pointercancel)="onCarouselPointerCancel()"
+      (lostpointercapture)="onCarouselPointerCancel()"
+    >
+      <div
+        class="workout-detail__track"
+        [class.workout-detail__track--dragging]="dragging"
+        [style.transform]="carouselTransform"
+      >
+        @for (slide of exercises; track slide.exerciseId; let index = $index) {
+          <article
+            class="workout-detail__slide"
+            [class.workout-detail__slide--active]="index === activeIndex"
+            [attr.aria-hidden]="index === activeIndex ? null : 'true'"
+            [attr.inert]="index === activeIndex ? null : ''"
+            [attr.aria-label]="
+              slide.exerciseName +
+              ', ejercicio ' +
+              (index + 1) +
+              ' de ' +
+              exercises.length
+            "
+          >
+            <app-workout-exercise-animation
+              class="workout-detail__animation"
+              [exerciseId]="slide.exerciseId"
+              [slideKey]="slide.exerciseId"
+              [active]="index === activeIndex"
+            />
+            <app-card>
+              <header class="workout-detail__exercise-head">
+                <h2 class="workout-detail__exercise-name">
+                  {{ slide.exerciseName }}
+                </h2>
+                <p class="workout-detail__exercise-meta">
+                  {{ slide.sets.length }}
+                  {{ slide.sets.length === 1 ? 'serie' : 'series' }}
+                </p>
+              </header>
+
+              <app-workout-series-list
+                [sets]="slide.sets"
+                [exerciseName]="slide.exerciseName"
+              />
+            </app-card>
+          </article>
+        }
+      </div>
+    </div>
+
+    <p id="workout-detail-carousel-hint" class="visually-hidden">
+      Desliza o usa las flechas izquierda y derecha para cambiar de ejercicio.
+    </p>
+  }
+</section>

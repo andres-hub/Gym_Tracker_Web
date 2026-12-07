@@ -1,0 +1,215 @@
+<section class="routine-exercises">
+  <p
+    class="visually-hidden routine-exercises__save-announcement"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  >{{ saveAnnouncement }}</p>
+  <div class="routine-exercises__toolbar">
+    <p class="routine-exercises__subtitle">
+      @if (isEditMode) {
+        <span class="routine-exercises__mode">Edición</span>
+      }
+      {{ routineName }}
+      @if (frequencyText.length > 0) {
+        <span class="routine-exercises__frequency">· {{ frequencyText }}</span>
+      }
+    </p>
+    <app-routine-stepper
+      class="routine-exercises__stepper"
+      [current]="currentStep"
+      [routineLink]="routineStepLink"
+      [exercisesLink]="exercisesStepLink"
+      [showExerciseStep]="panelMode !== 'closed'"
+      [exercisesAction]="panelMode !== 'closed'"
+      [exercisesActionDisabled]="saving"
+      (exercisesActivate)="onExercisesStepActivate()"
+    />
+  </div>
+
+  <div class="routine-exercises__layout">
+    @if (panelMode === 'closed') {
+      <div
+        class="routine-exercises__main"
+        role="region"
+        aria-label="Lista de ejercicios de la rutina"
+        appScrollableRegion
+      >
+        @if (loadingInitial) {
+          <app-spinner label="Cargando ejercicios…" />
+        } @else if (!loadError && exercises.length === 0) {
+          <app-card>
+            <div class="routine-exercises__empty">
+              <h2 class="routine-exercises__empty-title">Aún no hay ejercicios</h2>
+              <p class="routine-exercises__empty-message">
+                Agrega el primer ejercicio a esta rutina.
+              </p>
+              <app-button (click)="openAddPanel()">Agregar ejercicio</app-button>
+            </div>
+          </app-card>
+        } @else if (exercises.length > 0) {
+          <div class="routine-exercises__list-head">
+            <p class="routine-exercises__list-title">
+              Ejercicios
+              <span class="routine-exercises__count">{{ exercises.length }}</span>
+            </p>
+          </div>
+
+          @if (exercises.length > 1) {
+            <p class="routine-exercises__reorder-hint">
+              Mantén pulsada una tarjeta unos instantes para cambiar el orden;
+              si deslizas, solo haces scroll.
+            </p>
+          }
+
+          <p class="routine-exercises__announcement" role="status" aria-live="polite">
+            {{ orderAnnouncement }}
+          </p>
+
+          @if (orderError) {
+            <div class="routine-exercises__order-error">
+              <p class="routine-exercises__order-error-text">{{ orderError }}</p>
+              @if (orderReloadSuggested) {
+                <p class="routine-exercises__order-error-hint">
+                  La lista puede estar desactualizada.
+                </p>
+              }
+              <div class="routine-exercises__order-error-actions">
+                @if (orderReloadSuggested) {
+                  <app-button variant="secondary" [disabled]="savingOrder" (click)="reloadOrderList()">
+                    Recargar lista
+                  </app-button>
+                }
+                @if (canRetryOrder) {
+                  <app-button variant="secondary" (click)="retryOrder()">Reintentar</app-button>
+                }
+                @if (!orderReloadSuggested) {
+                  <app-button variant="secondary" [disabled]="savingOrder" (click)="reloadOrderList()">
+                    Recargar lista
+                  </app-button>
+                }
+              </div>
+            </div>
+          }
+
+          <ul
+            class="routine-exercises__list"
+            [attr.aria-busy]="savingOrder ? 'true' : null"
+          >
+            @for (exercise of exercises; track exercise.id; let i = $index) {
+              <li
+                #reorderItem
+                class="routine-exercises__item"
+                [attr.data-exercise-id]="exercise.id"
+              >
+                <app-routine-exercise-card
+                  [exercise]="exercise"
+                  [position]="i + 1"
+                  [total]="exercises.length"
+                  [reorderable]="exercises.length > 1"
+                  [reordering]="draggingId === exercise.id"
+                  [saving]="savingOrder"
+                  [openAction]="openExerciseActionFor(exercise.id)"
+                  (openActionChange)="onOpenExerciseActionChange(exercise.id, $event)"
+                  (edit)="onEdit(exercise)"
+                  (delete)="requestDelete(exercise)"
+                  (reorderStart)="onReorderStart($event)"
+                  (reorderMove)="onReorderMove($event)"
+                  (reorderEnd)="onReorderEnd()"
+                  (reorderCancel)="onReorderCancel()"
+                />
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    } @else {
+      <aside class="routine-exercises__panel" aria-label="Panel de ejercicios">
+        @if (panelMode === 'catalog') {
+          <app-exercise-picker
+            (selected)="onExerciseSelected($event)"
+            (cancelled)="closePanel()"
+          />
+        } @else if (panelMode === 'create' || panelMode === 'edit') {
+          <app-routine-exercise-form
+            [exercise]="selectedExercise"
+            [initial]="editingExercise"
+            [saving]="saving"
+            [fieldErrors]="fieldErrors"
+            [globalMessage]="globalMessage"
+            (save)="onSave($event)"
+            (cancelled)="closePanel()"
+          />
+        }
+      </aside>
+    }
+  </div>
+
+  @if (showFinishFab) {
+    <button
+      type="button"
+      class="routine-exercises__fab-finish"
+      aria-label="Terminar"
+      [disabled]="savingOrder"
+      (click)="goToRoutines()"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="24"
+        height="24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        focusable="false"
+        aria-hidden="true"
+      >
+        <path d="M20 6 9 17l-5-5" />
+      </svg>
+    </button>
+  }
+
+  @if (showFab) {
+    <button
+      type="button"
+      class="routine-exercises__fab"
+      aria-label="Agregar ejercicio"
+      (click)="openAddPanel()"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="24"
+        height="24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        focusable="false"
+        aria-hidden="true"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
+  }
+
+  @if (exerciseToDelete) {
+    <app-modal
+      [open]="true"
+      title="Eliminar ejercicio"
+      role="alertdialog"
+      (closed)="cancelDelete()"
+    >
+      <p class="routine-exercises__confirm">
+        ¿Eliminar «{{ exerciseToDelete.exercise }}» de esta rutina?
+      </p>
+      <div appModalFooter class="routine-exercises__modal-actions">
+        <app-button variant="secondary" [disabled]="deleting" (click)="cancelDelete()">
+          Cancelar
+        </app-button>
+        <app-button [loading]="deleting" (click)="confirmDelete()">Eliminar</app-button>
+      </div>
+    </app-modal>
+  }
+</section>

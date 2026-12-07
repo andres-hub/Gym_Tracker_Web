@@ -1,0 +1,241 @@
+@use '../../../../../styles/mixins' as ds;
+
+// Tarjeta de rutina con swipe y menú accesible — ANG-009.
+// El padre controla la acción abierta; aquí solo se pinta el gesto.
+
+:host {
+  display: block;
+}
+
+.routine-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-surface-muted);
+  isolation: isolate;
+}
+
+.routine-card__actions {
+  position: absolute;
+  inset-block: 1px;
+  display: flex;
+  width: 5.5rem;
+  // Cerrada, la capa no se pinta: evita que el color asome por el borde
+  // redondeado. Se muestra al abrir o mientras se arrastra.
+  visibility: hidden;
+  z-index: 0;
+}
+
+.routine-card--open .routine-card__actions,
+.routine-card:has(.routine-card__surface--dragging) .routine-card__actions {
+  visibility: visible;
+}
+
+.routine-card__actions--edit {
+  inset-inline-start: 1px;
+  justify-content: flex-start;
+}
+
+.routine-card__actions--delete {
+  inset-inline-end: 1px;
+  justify-content: flex-end;
+}
+
+.routine-card__action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 5.5rem;
+  height: 100%;
+  padding: var(--space-2);
+  border: 0;
+  color: var(--color-text-on-accent);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  cursor: not-allowed;
+}
+
+.routine-card__action--edit {
+  background-color: var(--color-brand-primary);
+  cursor: pointer;
+}
+
+.routine-card__action--delete {
+  background-color: var(--color-state-error);
+  cursor: pointer;
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+}
+
+.routine-card__surface {
+  position: relative;
+  display: block;
+  z-index: 1;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+  background-color: var(--color-bg-surface);
+  border-radius: var(--radius-md);
+  transition: transform 220ms ease;
+
+  @include ds.reduced-motion;
+}
+
+.routine-card__surface--dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+// Cabecera en rejilla: texto (nombre + frecuencia) a la izquierda, mascota en
+// el centro y una única acción a la derecha (play o Continuar). La mascota
+// ocupa las dos filas; la acción queda arriba, alineada con el nombre.
+.routine-card__head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'name mascot play'
+    'freq mascot play';
+  align-content: space-between;
+  align-items: start;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+}
+
+.routine-card__name {
+  grid-area: name;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-h2);
+  line-height: 1.15;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+// La mascota es decorativa y no debe robar ancho al nombre: 2:3 fijo.
+.routine-card__mascot {
+  grid-area: mascot;
+  align-self: center;
+  width: 3.5rem;
+}
+
+@include ds.md {
+  .routine-card__mascot {
+    width: 3.75rem;
+  }
+}
+
+// Botón único de la tarjeta: base compartida por play y Continuar.
+.routine-card__play {
+  grid-area: play;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--gradient-brand);
+  color: var(--color-text-on-accent);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--color-brand-primary) 30%, transparent);
+  cursor: pointer;
+  transition: filter var(--duration-fast) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-standard);
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  @include ds.reduced-motion {
+    transition: none;
+  }
+}
+
+// El mismo botón cambia a Continuar cuando la rutina tiene la sesión activa.
+.routine-card__play--continue {
+  border: 1px solid var(--color-brand-primary);
+  background: transparent;
+  color: var(--color-brand-primary);
+  box-shadow: none;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-brand-primary) 12%, transparent);
+    filter: none;
+    transform: none;
+  }
+}
+
+.routine-card__play-spinner {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--color-text-on-accent);
+  border-top-color: transparent;
+  border-radius: var(--radius-full);
+  animation: routine-card-spin 800ms linear infinite;
+
+  @include ds.reduced-motion {
+    animation: none;
+  }
+}
+
+@keyframes routine-card-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.routine-card__frequency {
+  grid-area: freq;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.routine-card__icon {
+  flex: 0 0 auto;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--color-brand-primary);
+}
+
+.routine-card__frequency-text {
+  overflow-wrap: anywhere;
+}
+
+.routine-card__days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.routine-card__day {
+  padding: 0.125rem var(--space-2);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-surface-muted);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+}

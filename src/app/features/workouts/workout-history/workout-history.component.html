@@ -1,0 +1,131 @@
+<section class="workout-history" tabindex="-1" [attr.aria-busy]="busy ? 'true' : null">
+  <p class="visually-hidden" aria-live="polite">{{ announcement }}</p>
+
+  @if (showFilterPanel) {
+    <app-card class="workout-history__filter">
+      <form
+        class="workout-history__filter-form"
+        [class.workout-history__filter-form--error]="filterError.length > 0"
+        role="search"
+        aria-label="Filtrar entrenamientos por fechas"
+        (submit)="onSubmit($event)"
+      >
+        <div class="workout-history__dates">
+          <app-input
+            name="from"
+            type="date"
+            label="Desde"
+            [value]="filterFrom"
+            (valueChange)="onFromChange($event)"
+          />
+          <app-input
+            #toInput
+            name="to"
+            type="date"
+            label="Hasta"
+            [value]="filterTo"
+            [invalid]="filterError.length > 0"
+            [errorMessage]="filterError"
+            (valueChange)="onToChange($event)"
+          />
+        </div>
+
+        <div class="workout-history__filter-actions">
+          <app-button
+            type="submit"
+            [iconOnly]="true"
+            [loading]="loadingFilter"
+            [disabled]="busy || loadingInitial"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m16 16 4 4" />
+            </svg>
+            <span class="visually-hidden">Buscar entrenamientos</span>
+          </app-button>
+          <app-button
+            type="button"
+            variant="secondary"
+            [iconOnly]="true"
+            [disabled]="busy || loadingInitial || !hasAppliedFilter"
+            (click)="clearFilter()"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+            <span class="visually-hidden">Limpiar filtros</span>
+          </app-button>
+        </div>
+      </form>
+    </app-card>
+  }
+
+  <div
+    class="workout-history__results"
+    #results
+    role="region"
+    aria-label="Listado de entrenamientos"
+    appScrollableRegion
+    [attr.aria-busy]="busy || loadingMore ? 'true' : null"
+  >
+    @if (phase === 'loadingInitial') {
+      <app-spinner label="Cargando tu historial…" />
+    } @else if (phase === 'errorInitial') {
+      <app-error-state
+        title="No pudimos cargar tu historial"
+        message="Revisa tu conexión e inténtalo de nuevo."
+        (retry)="retryInitial()"
+      />
+    } @else if (showEmptyNoData) {
+      <app-empty-state
+        title="Aún no tienes entrenamientos"
+        message="Inicia uno desde tus rutinas y aquí verás tu historial."
+      >
+        <app-button routerLink="/routines">Ir a rutinas</app-button>
+      </app-empty-state>
+    } @else if (showEmptyFiltered) {
+      <app-empty-state
+        title="No hay entrenamientos en ese rango"
+        imageSrc=""
+      >
+        <app-button variant="secondary" (click)="clearFilter()">
+          Limpiar filtros
+        </app-button>
+      </app-empty-state>
+    } @else if (items.length > 0) {
+      <p class="workout-history__count">
+        Mostrando {{ items.length }} de {{ totalCount }} entrenamientos
+      </p>
+
+      <ul class="workout-history__grid">
+        @for (workout of items; track workout.id) {
+          <li class="workout-history__grid-item" [attr.data-workout-id]="workout.id">
+            <app-workout-history-card
+              [workout]="workout"
+              [muscles]="musclesFor(workout.routineName)"
+              [canContinue]="canContinue(workout)"
+              [openAction]="openActionFor(workout.id)"
+              (openActionChange)="onOpenActionChange(workout.id, $event)"
+              (continue)="onContinue(workout)"
+              (details)="onDetails(workout)"
+            />
+          </li>
+        }
+      </ul>
+
+      <div #sentinel class="workout-history__sentinel" aria-hidden="true"></div>
+
+      @if (loadingMore) {
+        <app-spinner label="Cargando más entrenamientos…" />
+      }
+    }
+  </div>
+</section>

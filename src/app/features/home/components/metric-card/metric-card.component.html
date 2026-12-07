@@ -1,0 +1,52 @@
+<app-card>
+  <div class="metric-card">
+    <span class="metric-card__icon" aria-hidden="true">
+      @switch (icon) {
+        @case ('dumbbell') {
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="M3 10v4" />
+            <path d="M6.5 7.5v9" />
+            <path d="M6.5 12h11" />
+            <path d="M17.5 7.5v9" />
+            <path d="M21 10v4" />
+          </svg>
+        }
+        @case ('disc') {
+          <svg viewBox="0 0 24 24" focusable="false">
+            <circle cx="12" cy="12" r="8.5" />
+            <circle cx="12" cy="12" r="4.5" />
+            <circle cx="12" cy="12" r="1.5" />
+            <path d="M12 3.5v4M12 16.5v4" />
+          </svg>
+        }
+        @default {
+          <svg viewBox="0 0 24 24" focusable="false">
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 7v5l3.5 2" />
+          </svg>
+        }
+      }
+    </span>
+
+    <div class="metric-card__body">
+      <h2 class="metric-card__title">{{ title }}</h2>
+
+      @if (loading) {
+        <app-spinner [label]="'Cargando ' + title" />
+      } @else if (error) {
+        <p class="metric-card__error">No se pudieron cargar los datos.</p>
+        <app-button variant="ghost" (click)="retry.emit()">Reintentar</app-button>
+      } @else if (empty) {
+        <p class="metric-card__empty">{{ emptyMessage }}</p>
+      } @else {
+        <p class="metric-card__value">{{ value }}</p>
+        @if (hint.length > 0) {
+          <p class="metric-card__hint">{{ hint }}</p>
+        }
+        <svg class="metric-card__spark" viewBox="0 0 90 32" aria-hidden="true" focusable="false">
+          <polyline points="0,27 16,23 32,25 48,15 64,18 80,7 90,10" />
+        </svg>
+      }
+    </div>
+  </div>
+</app-card>

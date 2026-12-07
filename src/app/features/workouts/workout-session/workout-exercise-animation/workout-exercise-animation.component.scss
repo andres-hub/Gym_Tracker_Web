@@ -1,0 +1,38 @@
+// Animación del ejercicio dentro de un slide del carrusel — ANG-037 (D6).
+// El slot reserva la misma altura para demo y mascota; el arte se acota por la
+// dimensión mayor. El movimiento de entrada/salida lo aporta el carrusel.
+
+:host {
+  display: block;
+  inline-size: 100%;
+  // 220 / 240 / 260 / 280 px según el viewport; lo fija la sesión.
+  block-size: var(--workout-animation-slot, 13.75rem);
+}
+
+.workout-exercise-animation__slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+// El ancho lo deriva `demoMaxWidth` de la celda de la hoja: un retrato queda
+// más estrecho y una panorámica ocupa el slot, sin deformar ni recortar.
+.workout-exercise-animation__demo {
+  display: block;
+  max-inline-size: 100%;
+}
+
+.workout-exercise-animation__demo app-exercise-demo {
+  display: block;
+  inline-size: 100%;
+}
+
+// Fallback e inactivos: la mascota conserva el tamaño de la sesión (176 px) y
+// se centra en el mismo slot, que no cambia de altura al alternar demo/mascota.
+.workout-exercise-animation__mascot {
+  --mascot-size: 11rem;
+  display: flex;
+  justify-content: center;
+}

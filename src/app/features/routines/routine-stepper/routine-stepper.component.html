@@ -1,0 +1,44 @@
+<ol class="routine-stepper__list" aria-label="Progreso del flujo de rutina">
+  @for (step of steps; track step; let i = $index; let last = $last) {
+    <li
+      class="routine-stepper__step"
+      [class.routine-stepper__step--current]="stateOf(i) === 'current'"
+      [class.routine-stepper__step--completed]="stateOf(i) === 'completed'"
+      [class.routine-stepper__step--upcoming]="stateOf(i) === 'upcoming'"
+      [attr.aria-current]="stateOf(i) === 'current' ? 'step' : null"
+    >
+      @if (isExercisesAction(i)) {
+        <button
+          type="button"
+          class="routine-stepper__link routine-stepper__link--button"
+          [disabled]="exercisesActionDisabled"
+          [attr.aria-label]="'Ir a ' + step + '. ' + statusText(i)"
+          (click)="exercisesActivate.emit()"
+        >
+          <span class="routine-stepper__marker" aria-hidden="true">✓</span>
+          <span class="routine-stepper__label">{{ step }}</span>
+        </button>
+      } @else if (linkFor(i) !== null) {
+        <a
+          class="routine-stepper__link"
+          [routerLink]="linkFor(i)"
+          [attr.aria-label]="'Ir a ' + step + '. ' + statusText(i)"
+        >
+          <span class="routine-stepper__marker" aria-hidden="true">
+            {{ stateOf(i) === 'completed' ? '✓' : i + 1 }}
+          </span>
+          <span class="routine-stepper__label">{{ step }}</span>
+        </a>
+      } @else {
+        <span class="routine-stepper__marker" aria-hidden="true">
+          {{ stateOf(i) === 'completed' ? '✓' : i + 1 }}
+        </span>
+        <span class="routine-stepper__label">{{ step }}</span>
+        <span class="visually-hidden">{{ statusText(i) }}</span>
+      }
+    </li>
+    @if (!last) {
+      <li class="routine-stepper__connector" aria-hidden="true" role="presentation"></li>
+    }
+  }
+</ol>

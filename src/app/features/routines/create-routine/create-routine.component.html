@@ -1,0 +1,206 @@
+<section class="create-routine" [class.create-routine--edit]="isEditMode">
+  <app-routine-stepper
+    class="create-routine__stepper"
+    [current]="1"
+    [exercisesLink]="exercisesStepLink"
+  />
+
+  <div
+    class="create-routine__scroll"
+    role="region"
+    aria-label="Formulario de rutina"
+    appScrollableRegion
+  >
+    @if (preloading) {
+      <app-spinner label="Cargando rutina…" />
+    }
+
+    @if (loadError) {
+      <app-card>
+        <app-error-state
+          title="No se pudo cargar la rutina"
+          message="No encontramos los datos de esta rutina. Vuelve al listado e inténtalo de nuevo."
+          (retry)="preloadRoutine()"
+        />
+        <div class="create-routine__actions">
+          <app-button variant="secondary" routerLink="/routines">Volver a rutinas</app-button>
+        </div>
+      </app-card>
+    }
+
+    <form
+      class="create-routine__form"
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      novalidate
+      [attr.aria-busy]="loading || preloading ? 'true' : null"
+    >
+    <app-card>
+      <div class="create-routine__field">
+        <app-input
+          label="Nombre de la rutina"
+          name="name"
+          type="text"
+          placeholder="Ej. Pecho y tríceps"
+          [value]="form.controls.name.value"
+          [disabled]="formDisabled"
+          [invalid]="showFieldError('name')"
+          [errorMessage]="fieldMessage('name')"
+          (valueChange)="onFieldChange('name', $event)"
+        />
+        <span class="create-routine__counter">{{ nameLength }}/100</span>
+      </div>
+
+      @if (isEditMode) {
+        <div class="create-routine__field create-routine__field--spaced">
+          <app-input
+            label="Descripción (opcional)"
+            name="description"
+            [multiline]="true"
+            [maxlength]="500"
+            placeholder="Ej. Bloque de fuerza"
+            hint="Máximo 500 caracteres. Déjala vacía para quitarla."
+            [value]="form.controls.description.value"
+            [disabled]="formDisabled"
+            [invalid]="showFieldError('description')"
+            [errorMessage]="fieldMessage('description')"
+            (valueChange)="onDescriptionChange($event)"
+          />
+          <span class="create-routine__counter">{{ descriptionLength }}/500</span>
+        </div>
+      }
+
+      <fieldset class="create-routine__frequency">
+        <legend class="create-routine__legend">Programación (opcional)</legend>
+        <p class="create-routine__hint">Puedes dejarla sin programación.</p>
+
+        <div class="create-routine__options">
+          <label
+            class="create-routine__option"
+            [class.create-routine__option--selected]="frequency === 'none'"
+          >
+            <input class="visually-hidden" type="radio" formControlName="frequencyType" value="none" />
+            <span class="create-routine__option-copy">
+              <strong>Sin programación</strong>
+              <small>Entrena cuando quieras.</small>
+            </span>
+          </label>
+
+          <label
+            class="create-routine__option"
+            [class.create-routine__option--selected]="frequency === 1"
+          >
+            <input class="visually-hidden" type="radio" formControlName="frequencyType" [value]="1" />
+            <span class="create-routine__option-copy">
+              <strong>Días específicos</strong>
+              <small>Selecciona los días de la semana.</small>
+            </span>
+          </label>
+
+          <label
+            class="create-routine__option"
+            [class.create-routine__option--selected]="frequency === 2"
+          >
+            <input class="visually-hidden" type="radio" formControlName="frequencyType" [value]="2" />
+            <span class="create-routine__option-copy">
+              <strong>Cada cierto número de días</strong>
+              <small>Ej. cada 3 días.</small>
+            </span>
+          </label>
+
+          @if (isEditMode) {
+            <label
+              class="create-routine__option"
+              [class.create-routine__option--selected]="frequency === 3"
+            >
+              <input
+                class="visually-hidden"
+                type="radio"
+                formControlName="frequencyType"
+                [value]="3"
+              />
+              <span class="create-routine__option-copy">
+                <strong>Ocasional</strong>
+                <small>Sin un patrón fijo.</small>
+              </span>
+            </label>
+          }
+        </div>
+
+        @if (showFieldError('frequencyType')) {
+          <p class="create-routine__error">{{ fieldMessage('frequencyType') }}</p>
+        }
+      </fieldset>
+
+      @if (frequency === 1) {
+        <fieldset class="create-routine__days">
+          <legend class="create-routine__legend">Días de la semana</legend>
+          <div class="create-routine__day-grid">
+            @for (day of routineDays; track day.value) {
+              <label
+                class="create-routine__day"
+                [class.create-routine__day--selected]="isDaySelected(day.value)"
+              >
+                <input
+                  class="visually-hidden"
+                  type="checkbox"
+                  [attr.aria-label]="day.name"
+                  [checked]="isDaySelected(day.value)"
+                  [disabled]="formDisabled"
+                  (change)="onDayChange(day.value, $event)"
+                />
+                {{ day.label }}
+              </label>
+            }
+          </div>
+          @if (showFieldError('days')) {
+            <p class="create-routine__error">{{ fieldMessage('days') }}</p>
+          }
+        </fieldset>
+      }
+
+      @if (frequency === 2) {
+        <div class="create-routine__field">
+          <app-input
+            label="Cada cuántos días"
+            name="intervalDays"
+            type="number"
+            inputmode="numeric"
+            hint="Mínimo 2 días"
+            placeholder="Ej. 3"
+            [value]="form.controls.intervalDays.value"
+            [disabled]="formDisabled"
+            [invalid]="showFieldError('intervalDays')"
+            [errorMessage]="fieldMessage('intervalDays')"
+            (valueChange)="onFieldChange('intervalDays', $event)"
+          />
+        </div>
+      }
+
+      @if (globalErrorMessage.length > 0) {
+        <app-error-state
+          [title]="
+            isEditMode ? 'No se pudo actualizar la rutina' : 'No se pudo crear la rutina'
+          "
+          [message]="globalErrorMessage"
+          (retry)="onSubmit()"
+        />
+      }
+
+      <div class="create-routine__actions">
+        <app-button
+          class="create-routine__submit"
+          type="submit"
+          [loading]="loading"
+          [disabled]="saved || preloading || loadError"
+        >
+          {{ isEditMode ? 'Guardar cambios' : 'Guardar rutina' }}
+        </app-button>
+        @if (loading) {
+          <app-spinner [label]="isEditMode ? 'Guardando cambios…' : 'Guardando rutina…'" />
+        }
+      </div>
+    </app-card>
+  </form>
+  </div>
+</section>

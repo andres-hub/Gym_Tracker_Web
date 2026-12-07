@@ -1,0 +1,222 @@
+// Mascota animada de la página 404 — ANG-022.
+// Cuatro capas superpuestas sobre un encuadre 1024×1536: tres poses fundidas
+// (B y C con `plus-lighter`) y el signo «?» recortado con transformaciones
+// propias. Ciclo CSS de 6 s en bucle sin costura (D1); solo se animan
+// `opacity` y `transform`. La caja, el tamaño y la sombra los pone la 404 (D7).
+
+:host {
+  display: block;
+  aspect-ratio: 1024 / 1536;
+}
+
+.mascot-not-found {
+  --mascot-cycle: 6s;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  // Grupo de mezcla propio: `plus-lighter` no alcanza el fondo de la página.
+  isolation: isolate;
+}
+
+.mascot-not-found__layer,
+.mascot-not-found__sign {
+  position: absolute;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mascot-not-found__layer {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: opacity;
+}
+
+.mascot-not-found__layer--down {
+  opacity: 1;
+}
+
+.mascot-not-found__layer--mid {
+  opacity: 0;
+  // D5: composición por suma en ambos temas.
+  mix-blend-mode: plus-lighter;
+}
+
+.mascot-not-found__layer--doubt {
+  opacity: 0;
+  mix-blend-mode: plus-lighter;
+}
+
+// Porcentajes del preview sobre el lienzo 1024×1536 (signo de 143×192).
+// Regla propia, sin la clase genérica de capa: no hereda `inset` ni el 100 %.
+.mascot-not-found__sign {
+  left: 55.176%;
+  top: 0.195%;
+  width: 13.965%;
+  height: 12.5%;
+  transform-origin: 50% 50%;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+// Capa rota: no se muestra el icono de imagen rota (decorativo, sin mensaje).
+.mascot-not-found__broken {
+  visibility: hidden;
+}
+
+// Compuerta: las cuatro capas decodificadas arrancan juntas la línea de tiempo.
+.mascot-not-found--ready .mascot-not-found__layer--down {
+  animation: mascot-notfound-down var(--mascot-cycle) ease-in-out infinite;
+}
+
+.mascot-not-found--ready .mascot-not-found__layer--mid {
+  animation: mascot-notfound-mid var(--mascot-cycle) ease-in-out infinite;
+}
+
+.mascot-not-found--ready .mascot-not-found__layer--doubt {
+  animation: mascot-notfound-doubt var(--mascot-cycle) ease-in-out infinite;
+}
+
+.mascot-not-found--ready .mascot-not-found__sign {
+  animation: mascot-notfound-sign var(--mascot-cycle) ease-in-out infinite;
+}
+
+// D6: pausa al ocultar la pestaña. Va después de `--ready` para ganar al
+// `running` implícito del shorthand; al retirarse continúa en el mismo punto.
+.mascot-not-found--paused .mascot-not-found__layer,
+.mascot-not-found--paused .mascot-not-found__sign {
+  animation-play-state: paused;
+}
+
+// Abajo → brazos subidos → duda y vuelta por los mismos pasos.
+// Bucle sin costura: A está a 1 en 78–100 % y 0–12 %; B/C/D, a 0 en la unión.
+@keyframes mascot-notfound-down {
+  0%,
+  12% {
+    opacity: 1;
+  }
+
+  20%,
+  70% {
+    opacity: 0;
+  }
+
+  78%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes mascot-notfound-mid {
+  0%,
+  12% {
+    opacity: 0;
+  }
+
+  20%,
+  28% {
+    opacity: 1;
+  }
+
+  32%,
+  66% {
+    opacity: 0;
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  78%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes mascot-notfound-doubt {
+  0%,
+  28% {
+    opacity: 0;
+  }
+
+  32%,
+  66% {
+    opacity: 1;
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+  }
+}
+
+// Rebote de entrada, flotación y salida del signo.
+@keyframes mascot-notfound-sign {
+  0%,
+  34% {
+    opacity: 0;
+    transform: scale(0.25) rotate(-14deg);
+  }
+
+  38% {
+    opacity: 1;
+    transform: scale(1.12) rotate(4deg);
+  }
+
+  42% {
+    opacity: 1;
+    transform: scale(0.97) rotate(-2deg);
+  }
+
+  46% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  51% {
+    opacity: 1;
+    transform: translateY(-7px) scale(1) rotate(0deg);
+  }
+
+  56% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1) rotate(0deg);
+  }
+
+  64%,
+  100% {
+    opacity: 0;
+    transform: scale(0.9) rotate(0deg);
+  }
+}
+
+// D4: sin animación; pose de duda con el «?» estático. El navegador reevalúa
+// la media query sin remontar el componente.
+@media (prefers-reduced-motion: reduce) {
+  .mascot-not-found__layer,
+  .mascot-not-found__sign {
+    animation: none !important;
+    will-change: auto;
+  }
+
+  .mascot-not-found__layer--down,
+  .mascot-not-found__layer--mid {
+    opacity: 0;
+  }
+
+  .mascot-not-found__layer--doubt,
+  .mascot-not-found__sign {
+    opacity: 1;
+  }
+
+  .mascot-not-found__sign {
+    transform: none;
+  }
+}

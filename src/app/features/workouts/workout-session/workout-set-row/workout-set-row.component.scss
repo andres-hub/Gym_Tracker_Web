@@ -1,0 +1,275 @@
+@use '../../../../../styles/mixins' as ds;
+
+// Fila de serie con edición y swipe — ANG-015.
+// Componente presentacional; el gesto y los datos los gobierna la sesión.
+
+:host {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  // El rojo pertenece a la acción «Eliminar» y al estado error; el host no
+  // debe teñir el borde de una fila pendiente (AV1).
+  background-color: transparent;
+  isolation: isolate;
+}
+
+.workout-session__set-delete-layer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 0;
+  width: 6rem;
+  background-color: var(--color-state-error);
+}
+
+.workout-session__set-delete {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 6rem;
+  height: 100%;
+  padding: var(--space-2);
+  border: 0;
+  background-color: var(--color-state-error);
+  color: var(--color-text-on-accent);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+
+  &:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-state-error) 88%,
+      var(--color-neutral-950)
+    );
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+}
+
+.workout-session__set {
+  position: relative;
+  display: grid;
+  z-index: 1;
+  grid-template-columns:
+    minmax(0, 1.1fr) minmax(4rem, 0.7fr) minmax(4.75rem, 0.8fr)
+    2.75rem;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--gradient-card);
+  touch-action: pan-y;
+  user-select: none;
+  transition: transform var(--duration-normal) var(--easing-standard);
+
+  @include ds.reduced-motion;
+}
+
+.workout-session__set--dragging {
+  transition: none;
+}
+
+.workout-session__set--completed {
+  border-color: var(--color-state-success);
+  background-color: var(--color-state-success-bg);
+}
+
+.workout-session__set--error {
+  border-color: var(--color-state-error);
+  background-color: var(--color-state-error-bg);
+}
+
+.workout-session__set-input {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: center;
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-state-error);
+  }
+}
+
+.workout-session__set-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.workout-session__set-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+// Referencia de la última sesión finalizada (get-exercise-last-executions).
+.workout-session__set-last {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.workout-session__set-last-label {
+  color: var(--color-text-placeholder);
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.workout-session__set-last-value {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// En móviles estrictos la columna de etiqueta es más estrecha: se oculta el
+// descanso repetido y se conserva la referencia de la última serie, algo más
+// compacta, junto al cronómetro.
+@include ds.xs {
+  .workout-session__set-rest {
+    display: none;
+  }
+
+  .workout-session__set-last-label {
+    font-size: 0.625rem;
+  }
+
+  .workout-session__set-last-value {
+    font-size: 0.6875rem;
+  }
+}
+
+.workout-session__set-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-1);
+}
+
+.workout-session__set-time {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+}
+
+// Descanso configurado en la rutina (restTimeSeconds de add-exercise-to-routine).
+.workout-session__set-rest {
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.workout-session__set-unit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.workout-session__set-unit-label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+}
+
+.workout-session__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+}
+
+.workout-session__set--completed .workout-session__check {
+  border-color: transparent;
+  background: var(--color-state-success);
+  color: var(--color-neutral-950);
+  opacity: 1;
+}
+
+.workout-session__set--error .workout-session__check {
+  border-color: var(--color-state-error);
+  color: var(--color-state-error);
+}
+
+.workout-session__check-spinner {
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--color-border-default);
+  border-top-color: var(--color-brand-primary);
+  border-radius: 50%;
+  animation: workout-session-spin 800ms linear infinite;
+
+  @include ds.reduced-motion;
+}
+
+@keyframes workout-session-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.workout-session__set-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-state-error-text);
+  font-size: var(--font-size-caption);
+  overflow-wrap: anywhere;
+}
+
+@include ds.xs {
+  .workout-session__set {
+    grid-template-columns: minmax(0, 1fr) 3.75rem 4.25rem 2.75rem;
+    gap: var(--space-1);
+    padding: var(--space-2);
+  }
+
+  .workout-session__set-number {
+    font-size: var(--font-size-caption);
+  }
+}

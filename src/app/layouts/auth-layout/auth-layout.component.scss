@@ -1,0 +1,281 @@
+// auth-layout.component.scss — ANG-003 (3.ª corrección visual): composición de
+// la pantalla dividida de autenticación fiel a los mockups de referencia
+// (assets/mockups/desktop/mockupRegisterPCDark.png,
+// assets/mockups/mobile/mockupRegisterMovilDark.png y las variantes de
+// registro de assets/mockups/mockupLoginRegister.png) y DS §5/§6.
+// Solo tokens `--…` (0 hex); breakpoints 0–479 / 480 / 768 / 1024 / 1280.
+//
+// Ajustes de esta corrección: mascota protagonista a cuerpo entero con los
+// tres bullets «Entrena / Progresa / Supera tus límites» (icono SVG en línea
+// en su círculo) integrados en su esquina inferior-izquierda y tarjeta pegada
+// al panel. ANG-024 (D4): sin conmutador de tema en autenticación.
+//
+// Presupuesto CA6 (4 kB): un único token de resplandor `--auth-glow`; acentos
+// de tema resueltos con `--auth-accent` (sin reglas duplicadas por tema); el
+// reset global ya aporta color, foco y `display:block` en imágenes/iconos y
+// los tamaños de SVG viven en la plantilla; sin declaraciones redundantes.
+
+@use '../../../styles/mixins' as ds;
+
+// Resplandor de marca (azul eléctrico translúcido) y acento de tema (azul en
+// claro, cian en oscuro §3.1.2). El color de texto/fondo y el anillo de foco
+// los aportan el reset global (`body` y `:focus-visible`), sin duplicarlos.
+:host {
+  display: block;
+  --auth-glow: color-mix(in srgb, var(--color-brand-primary) 20%, transparent);
+  --auth-accent: var(--color-brand-primary);
+}
+
+.auth-layout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+// Panel de marca. Fondo de iluminación azul arriba-izq., halo turquesa
+// abajo-dcha. y gradiente base; todo con tokens + `color-mix()` (CA5).
+.auth-layout__panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  padding: var(--space-10) var(--space-4) var(--space-6);
+  background-image: radial-gradient(
+      75% 60% at 8% 4%,
+      var(--auth-glow),
+      transparent 62%
+    ),
+    radial-gradient(
+      60% 50% at 96% 96%,
+      color-mix(in srgb, var(--color-brand-accent) 22%, transparent),
+      transparent 66%
+    ),
+    linear-gradient(150deg, var(--auth-glow), var(--color-bg-canvas) 72%);
+  // Detalle turquesa: hairline que separa el panel de la columna de formulario.
+  border-block-end: 1px solid color-mix(in srgb, var(--color-brand-accent) 32%, transparent);
+}
+
+// Logotipo por tema: la variante se elige en la plantilla (una sola petición).
+.auth-layout__logo {
+  width: min(11rem, 68%);
+  filter: drop-shadow(0 8px 24px var(--auth-glow));
+}
+
+// El lema ocupa todo el ancho del panel (una línea por frase, como el mockup)
+// y queda por encima de la mascota, que se ancla arriba a la derecha.
+.auth-layout__tagline {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+  color: var(--color-text-primary);
+}
+
+.auth-layout__tagline-accent {
+  color: var(--auth-accent);
+}
+
+// Escenario de la mascota. Móvil: anclado absoluto en la franja superior
+// derecha (mockup) y sin condicionar la altura de la franja de marca;
+// escritorio (≥768 px) vuelve al flujo y llena el centro del panel. Los
+// bullets se superponen sobre él (z-index).
+.auth-layout__stage {
+  position: absolute;
+  top: var(--space-10);
+  right: var(--space-4);
+  bottom: var(--space-5);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.auth-layout__mascot {
+  height: 100%;
+  max-width: 46vw;
+  object-fit: contain;
+  // Sombra/profundidad de la mascota sobre el panel iluminado (solo tokens).
+  filter: drop-shadow(0 16px 26px var(--auth-glow));
+}
+
+// Mascota animada solo en login (ANG-020): misma caja que la estática, sin
+// duplicar la composición. La sombra va una sola vez en el host, no en cada
+// capa, para no duplicarla durante el fundido.
+.auth-layout__mascot-animated {
+  display: block;
+  height: 100%;
+  max-width: 46vw;
+  aspect-ratio: 1024 / 1536;
+  filter: drop-shadow(0 16px 26px var(--auth-glow));
+}
+
+// Beneficios del panel: ocultos en móvil (§6.4) y, en escritorio, columna
+// apilada con 16 px de separación (DS §4.4: 16–24 px).
+.auth-layout__bullets {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Tamaño y color los hereda `body` (reset §5.4); aquí solo layout y escala.
+.auth-layout__bullet {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-medium);
+  // Halo del color del lienzo: el texto roza la mascota sin perder legibilidad
+  // en ninguno de los dos temas.
+  text-shadow: 0 0 14px var(--color-bg-canvas), 0 0 4px var(--color-bg-canvas);
+}
+
+// Círculo con el icono SVG en línea del beneficio (mancuerna, gráfica, diana):
+// anillo azul con halo sutil e icono en el acento del tema (cian en oscuro,
+// azul en claro), como en los mockups. Los tamaños del SVG van en plantilla.
+.auth-layout__bullet-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--auth-accent);
+  background:
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--color-brand-primary) 18%, transparent),
+      transparent
+    );
+  border: 1px solid color-mix(in srgb, var(--color-brand-primary) 65%, transparent);
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 4px var(--auth-glow);
+}
+
+// Tema oscuro (clase ligada en la plantilla): segundo color de marca en cian.
+.auth-layout--dark {
+  --auth-accent: var(--color-brand-accent);
+}
+
+// Columna derecha: aloja el <router-outlet> y centra la tarjeta sin recortes
+// (el contenedor crece con el contenido: zoom 200 % / §8). Iluminación azul
+// difusa detrás de la tarjeta, sin alterar la disposición.
+.auth-layout__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+  background-image: radial-gradient(
+    75% 60% at 50% 42%,
+    var(--auth-glow),
+    transparent 70%
+  );
+}
+
+// ≥480 px: la franja de marca gana respiración vertical (márgenes móviles
+// ≈ 16 px, DS §4.4) y la mascota sigue midiendo la franja disponible.
+@include ds.sm {
+  .auth-layout__panel {
+    padding-block: var(--space-10) var(--space-7);
+  }
+
+  .auth-layout__stage {
+    bottom: var(--space-7);
+  }
+}
+
+// ≥768 px: dos columnas (DS §6.2) — mascota a cuerpo entero como protagonista
+// del panel y bullets superpuestos en la esquina inferior-izquierda.
+@include ds.md {
+  .auth-layout {
+    flex-direction: row;
+  }
+
+  .auth-layout__panel {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-6) var(--space-7);
+    // En dos columnas no hay divisor: panel y tarjeta forman una composición
+    // integrada, sin línea vertical entre ambos.
+    border-block-end: 0;
+  }
+
+  .auth-layout__logo {
+    width: min(15rem, 85%);
+  }
+
+  .auth-layout__tagline {
+    font-size: var(--font-size-display);
+  }
+
+  // El escenario vuelve al flujo a cuerpo entero: ocupa todo el ancho y el
+  // alto restante del panel, y su margen superior negativo hace que la
+  // mascota suba hasta la altura del lema (mockup).
+  .auth-layout__stage {
+    position: relative;
+    inset: auto;
+    flex: 1 1 0;
+    // `min-height` explícito: sin él, el mínimo automático del flex (contenido
+    // de la mascota) impediría que el escenario se ajustara al panel.
+    min-height: 18rem;
+    align-items: flex-end;
+    justify-content: center;
+    margin-block-start: calc(-1 * var(--space-6));
+  }
+
+  .auth-layout__mascot {
+    // Desplazamiento −13 % del escenario: acerca la figura a los bullets para
+    // que sus textos **rocen las piernas de la mascota** (medido: 3–27 px),
+    // como en el mockup, sin perder el protagonismo central de la figura.
+    margin-inline-start: -13%;
+    height: auto;
+    max-height: 100%;
+  }
+
+  .auth-layout__mascot-animated {
+    margin-inline-start: -13%;
+    height: 100%;
+    max-height: 100%;
+  }
+
+  .auth-layout__bullets {
+    position: absolute;
+    bottom: var(--space-6);
+    left: 0;
+    z-index: 2;
+    display: flex;
+  }
+
+  .auth-layout__content {
+    padding: var(--space-9) var(--space-5) var(--space-6);
+  }
+}
+
+// ≥1024 px: panel ≈ 60 % / tarjeta ≈ 40 % (DS §6.2 y §4.4: 55–60 % / 40–45 %)
+// y margen lateral del panel en % (≈ 11 % del viewport, orden de magnitud del
+// inset del mockup): logo, lema y bullets comparten línea, los textos de los
+// bullets rozan las piernas de la mascota y la tarjeta **roza el panel**
+// (composición integrada, como en la referencia).
+@include ds.lg {
+  .auth-layout__panel {
+    // 42:40 sobre el espacio libre (los `padding` entran en la base de cálculo
+    // del flex) → panel ≈ 60 % / columna ≈ 40 % del viewport (DS §6.2).
+    flex: 42 1 0;
+    // Inset del panel ≈ 11 % del viewport (orden de magnitud del inset del
+    // mockup): logo, lema y bullets comparten línea y los textos de los
+    // bullets solapan las piernas de la mascota, como en la referencia.
+    padding-inline: 11%;
+  }
+
+  .auth-layout__content {
+    flex: 40 1 0;
+    padding-inline: var(--space-6);
+  }
+}

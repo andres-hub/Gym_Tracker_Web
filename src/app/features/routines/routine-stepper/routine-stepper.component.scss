@@ -1,0 +1,117 @@
+@use '../../../../styles/mixins' as ds;
+
+// Indicador de pasos del flujo de rutinas — ANG-030 / ANG-031.
+// Dos pasos base («Rutina» → «Ejercicios»); «Ejercicio» solo se renderiza con
+// el panel abierto. El 1 completado puede enlazar, el 2 enlaza al avanzar en
+// edición y el 3 (panel) nunca es interactivo.
+// Alto total 45,6 px = marcador 28 + hueco 2 + etiqueta 15,6 (13 × 1,2).
+// El tercer paso solo añade ancho.
+
+:host {
+  display: inline-flex;
+}
+
+.routine-stepper__list {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.routine-stepper__step {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.routine-stepper__marker {
+  display: inline-flex;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-text-secondary);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+}
+
+.routine-stepper__label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+}
+
+// Pasos con destino (1 completado y 2 de avance): enlaces con foco visible y
+// sin transiciones. El objetivo táctil conserva al menos 44 px de ancho.
+.routine-stepper__link {
+  display: inline-flex;
+  min-inline-size: 2.75rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover .routine-stepper__label {
+    color: var(--color-brand-primary);
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+}
+
+// Reset visual del botón de acción «Ejercicios» (ANG-035): mismo aspecto que
+// el enlace, sin fondo ni borde, con estado deshabilitado explícito.
+.routine-stepper__link--button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.routine-stepper__step--current .routine-stepper__marker {
+  border-color: transparent;
+  background: var(--gradient-brand);
+  color: var(--color-text-on-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-primary) 18%, transparent);
+}
+
+.routine-stepper__step--current .routine-stepper__label {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.routine-stepper__step--completed .routine-stepper__marker {
+  border-color: color-mix(in srgb, var(--color-brand-primary) 45%, transparent);
+  background-color: color-mix(in srgb, var(--color-brand-primary) 12%, var(--color-bg-surface));
+  color: var(--color-brand-primary);
+}
+
+.routine-stepper__step--completed .routine-stepper__label {
+  color: var(--color-text-primary);
+}
+
+.routine-stepper__connector {
+  flex: 0 0 2rem;
+  inline-size: 2rem;
+  min-inline-size: 0.75rem;
+  block-size: 1px;
+  margin-block-start: calc(0.875rem - 0.5px);
+  background-color: var(--color-border-default);
+}

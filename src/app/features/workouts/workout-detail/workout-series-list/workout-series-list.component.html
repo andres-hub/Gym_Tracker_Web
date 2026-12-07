@@ -1,0 +1,38 @@
+<ul class="workout-series-list" [attr.aria-label]="'Series de ' + exerciseName">
+  @for (set of sets; track set.id) {
+    <li class="workout-series-list__item">
+      <h3 class="workout-series-list__title">Serie {{ set.setNumber }}</h3>
+
+      <dl class="workout-series-list__data">
+        <div class="workout-series-list__pair">
+          <dt>Peso</dt>
+          <dd>{{ weightLabel(set) }}</dd>
+        </div>
+        <div class="workout-series-list__pair">
+          <dt>Repeticiones</dt>
+          <dd>{{ set.repetitions }}</dd>
+        </div>
+        <div class="workout-series-list__pair">
+          <dt>Descanso</dt>
+          <dd>{{ restLabel(set) }}</dd>
+        </div>
+        <div class="workout-series-list__pair">
+          <dt>Inicio</dt>
+          <dd>
+            <time [attr.datetime]="set.startedAt">{{ startLabel(set) }}</time>
+          </dd>
+        </div>
+        <div class="workout-series-list__pair">
+          <dt>Fin</dt>
+          <dd>
+            <time [attr.datetime]="set.finishedAt">{{ finishLabel(set) }}</time>
+          </dd>
+        </div>
+        <div class="workout-series-list__pair">
+          <dt>Duración</dt>
+          <dd>{{ durationLabel(set) }}</dd>
+        </div>
+      </dl>
+    </li>
+  }
+</ul>

@@ -1,0 +1,146 @@
+@use '../../../../styles/mixins' as ds;
+
+:host {
+  display: inline-flex;
+}
+
+.app-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-3) var(--space-6);
+  font-family: var(--font-family-display);
+  font-size: 1rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.04em;
+  line-height: var(--line-height-tight);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  // Transición explícita por propiedad (el mixin por defecto solo anima la
+  // última) para que hover/active sean suaves: colores, sombra y desplazamiento.
+  transition: background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-normal) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-standard),
+    filter var(--duration-fast) var(--easing-standard);
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+    box-shadow: none;
+  }
+
+  @include ds.reduced-motion;
+}
+
+// Primaria: gradiente de marca (azul → cian) con brillo exterior y filete
+// interior. El texto usa `--color-text-on-accent`, que se resuelve a blanco en
+// claro y a tinta en oscuro para mantener AA sobre el gradiente luminoso.
+.app-button--primary {
+  background-color: var(--color-brand-primary);
+  background-image: var(--gradient-brand);
+  color: var(--color-text-on-accent);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-brand-primary) 32%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-text-on-accent) 16%, transparent);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-brand-primary-hover);
+    box-shadow: 0 16px 32px color-mix(in srgb, var(--color-brand-primary) 42%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--color-text-on-accent) 26%, transparent);
+    filter: brightness(1.07) saturate(1.05);
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    box-shadow: 0 6px 14px color-mix(in srgb, var(--color-brand-primary) 34%, transparent),
+      inset 0 0 0 1px color-mix(in srgb, var(--color-text-on-accent) 20%, transparent);
+    filter: brightness(0.98);
+    transform: translateY(1px);
+  }
+}
+
+.app-button--secondary {
+  background-color: transparent;
+  border-color: var(--color-brand-primary);
+  color: var(--color-brand-primary);
+
+  &:hover:not(:disabled) {
+    background: var(--gradient-brand);
+    border-color: transparent;
+    color: var(--color-text-on-accent);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--color-brand-primary) 28%, transparent);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+}
+
+.app-button--ghost {
+  background-color: transparent;
+  color: var(--color-brand-primary);
+
+  &:hover:not(:disabled) {
+    color: var(--color-brand-primary-hover);
+    text-decoration: underline;
+  }
+}
+
+// Destructiva: contorno y texto en el color de error, sin competir con la
+// acción primaria del mismo pie.
+.app-button--danger {
+  background-color: transparent;
+  border-color: var(--color-state-error);
+  color: var(--color-state-error);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-state-error-bg);
+    border-color: var(--color-state-error);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+}
+
+.app-button--loading {
+  cursor: progress;
+}
+
+// Solo-icono (ANG-017): cuadrado de 44×44 con el mismo foco, disabled y
+// loading que el resto de variantes.
+.app-button--icon-only {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+// Variante circular de las acciones del formulario de ejercicio (ANG-035).
+.app-button--icon-only.app-button--circular {
+  border-radius: var(--radius-full);
+}
+
+.app-button__spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: var(--radius-full);
+  animation: app-button-spin 0.8s linear infinite;
+
+  @include ds.reduced-motion;
+}
+
+@keyframes app-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

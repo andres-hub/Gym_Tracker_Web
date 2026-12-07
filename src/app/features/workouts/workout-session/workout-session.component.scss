@@ -1,0 +1,249 @@
+@use '../../../../styles/mixins' as ds;
+
+// Pantalla de sesión — ANG-015. Un ejercicio a la vez, series y check.
+// Sin botones de navegación (D6b); transición suave salvo movimento reducido.
+
+:host {
+  display: block;
+}
+
+.workout-session {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 60rem;
+  margin-inline: auto;
+  // El temporizador es flotante: reserva espacio para no tapar la tarjeta ni
+  // el botón «Agregar repetición».
+  padding-block-end: 7rem;
+}
+
+.workout-session__exercise-name {
+  margin: 0;
+  font-size: var(--font-size-h2);
+  font-family: var(--font-family-display);
+  overflow-wrap: anywhere;
+}
+
+.workout-session__progress {
+  display: flex;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+.workout-session__segment {
+  flex: 1 1 0;
+  min-width: 0.5rem;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-surface-muted);
+}
+
+.workout-session__segment-fill {
+  display: block;
+  height: 100%;
+  background: var(--gradient-brand);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-brand-accent) 45%, transparent);
+  transition: width var(--duration-normal) var(--easing-standard);
+
+  @include ds.reduced-motion;
+}
+
+// ANG-037 (D6/D8): la animación vive dentro de cada slide, encima de la
+// tarjeta, y viaja con el carrusel. Reserva altura estable por viewport
+// (220 / 240 / 260 / 280 px); demo y mascota comparten el mismo slot.
+.workout-session__slide-animation {
+  --workout-animation-slot: 13.75rem;
+  display: block;
+  width: 100%;
+  margin-block-end: var(--space-4);
+
+  @include ds.sm {
+    --workout-animation-slot: 15rem;
+  }
+
+  @include ds.md {
+    --workout-animation-slot: 16.25rem;
+  }
+
+  @include ds.lg {
+    --workout-animation-slot: 17.5rem;
+  }
+}
+
+.workout-session__add-set {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-3);
+}
+
+.workout-session__carousel {
+  overflow-x: clip;
+  touch-action: pan-y;
+}
+
+.workout-session__track {
+  display: flex;
+  width: 100%;
+  transition: transform 260ms var(--easing-standard);
+
+  @include ds.reduced-motion;
+}
+
+.workout-session__track--dragging {
+  transition: none;
+}
+
+// Sin escalar contenido ni inputs: el slide inactivo solo se atenúa y el
+// activo recupera la opacidad completa. La transición acompaña al track.
+.workout-session__slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  opacity: 0.45;
+  transition: opacity 280ms var(--easing-standard);
+
+  @include ds.reduced-motion;
+}
+
+.workout-session__slide--active {
+  opacity: 1;
+}
+
+.workout-session__track--dragging .workout-session__slide {
+  transition: none;
+}
+
+// AV3: el contenido del slide entrante acompaña al track con translate y
+// opacidad; el saliente se atenúa. Sin `scale` y sin alterar layout/foco.
+.workout-session__slide-content {
+  min-width: 0;
+}
+
+.workout-session__slide--entering .workout-session__slide-content {
+  --slide-enter-x: 2.5rem;
+  animation: workout-session-slide-enter 260ms var(--easing-standard) both;
+
+  @include ds.reduced-motion {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.workout-session__slide--entering-back .workout-session__slide-content {
+  --slide-enter-x: -2.5rem;
+}
+
+.workout-session__track--dragging .workout-session__slide-content {
+  animation: none;
+}
+
+@keyframes workout-session-slide-enter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide-enter-x, 2.5rem));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.workout-session__exercise-head {
+  margin-bottom: var(--space-4);
+}
+
+// En móvil el descanso se resume fuera de la ficha: se libera el espacio de la
+// fila para el cronómetro y la referencia de la última serie.
+@include ds.xs {
+  .workout-session__exercise-rest {
+    display: none;
+  }
+}
+
+.workout-session__sets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workout-session__actions,
+.workout-session__modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.workout-session__actions {
+  justify-content: center;
+}
+
+.workout-session__modal-actions {
+  width: 100%;
+  justify-content: flex-end;
+}
+
+.workout-session__finish-discard-hint {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.workout-session__finish-error {
+  margin: var(--space-2) 0 0;
+  color: var(--color-state-error);
+  font-size: var(--font-size-small);
+}
+
+// En móvil el pie del modal pasa a tres columnas iguales para que
+// Descartar, Cancelar y Finalizar queden en una sola fila.
+@include ds.xs {
+  .workout-session__modal-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: stretch;
+    gap: var(--space-2);
+  }
+
+  .workout-session__modal-actions app-button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .workout-session__modal-actions ::ng-deep .app-button {
+    width: 100%;
+    padding-inline: var(--space-1);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+}
+
+// ANG-024 (D1/T-ANG024-11): la cabecera queda fija y el contenido de la sesión
+// es la única región desplazable. El temporizador sigue `fixed` y la reserva de
+// 7rem permanece en la raíz para no tapar «Agregar repetición».
+@include ds.md-viewport {
+  :host {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .workout-session {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .workout-session__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-inline-end: var(--space-1);
+  }
+}

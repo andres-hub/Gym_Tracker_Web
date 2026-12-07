@@ -1,0 +1,110 @@
+// _themes.scss — Gym Tracker v2 · tokens semánticos claro/oscuro.
+//
+// El tema oscuro es la experiencia principal (tinta profunda + azul/cian).
+// El claro es una versión porcelana del mismo sistema, no una inversión plana.
+
+:root,
+[data-theme='light'] {
+  --color-bg-canvas: #eef3fb;
+  --color-bg-surface: #ffffff;
+  --color-bg-surface-muted: #e3ebf7;
+  --color-bg-elevated: #ffffff;
+  --color-bg-input: #f7faff;
+  --color-bg-inverse: #081426;
+  --color-bg-glass: rgba(255, 255, 255, 0.78);
+
+  --color-text-primary: #0a1a33;
+  --color-text-secondary: #50617a;
+  --color-text-placeholder: #5f7188;
+  --color-text-on-accent: #ffffff;
+  --color-text-inverse: #eef3fb;
+
+  --color-brand-primary: #1d4ed8;
+  --color-brand-primary-hover: #1e40af;
+  --color-brand-primary-soft: rgba(29, 78, 216, 0.1);
+  --color-brand-accent: #0891b2;
+  --color-brand-accent-soft: rgba(8, 145, 178, 0.12);
+
+  --color-border-default: #d6e1f0;
+  --color-border-subtle: #e6edf8;
+  --color-border-strong: #a9bdd8;
+  --color-border-focus: #1d4ed8;
+
+  --color-state-error: #e11d48;
+  --color-state-success: #047857;
+  --color-state-warning: #b45309;
+
+  --color-chart-series-1: #1d4ed8;
+  --color-chart-series-2: #0891b2;
+
+  --gradient-brand: linear-gradient(135deg, #1d4ed8 0%, #0e7490 100%);
+  --gradient-hero: linear-gradient(135deg, #f8fbff 0%, #e8f0fb 52%, #e2f7fb 100%);
+  --gradient-card: linear-gradient(160deg, #ffffff 0%, #f7faff 100%);
+  --gradient-sidebar: linear-gradient(180deg, #f7faff 0%, #eaf1fa 100%);
+  --glow-brand: rgba(29, 78, 216, 0.18);
+  --glow-accent: rgba(8, 145, 178, 0.18);
+
+  --shadow-sm: 0 2px 8px rgba(10, 26, 51, 0.06);
+  --shadow-md: 0 16px 38px rgba(10, 26, 51, 0.1);
+  --shadow-lg: 0 30px 70px rgba(10, 26, 51, 0.14);
+  --shadow-glow: 0 0 0 1px rgba(29, 78, 216, 0.14), 0 18px 50px rgba(29, 78, 216, 0.12);
+  --shadow-accent-glow: 0 18px 50px rgba(8, 145, 178, 0.12);
+}
+
+[data-theme='dark'] {
+  --color-bg-canvas: #050a12;
+  --color-bg-surface: #0a1422;
+  --color-bg-surface-muted: #101d31;
+  --color-bg-elevated: #0d192a;
+  --color-bg-input: #0c1727;
+  --color-bg-inverse: #eef3fb;
+  --color-bg-glass: rgba(10, 20, 34, 0.78);
+
+  --color-text-primary: #eef4ff;
+  --color-text-secondary: #9fb0c9;
+  --color-text-placeholder: #8a9bb3;
+  --color-text-on-accent: #061020;
+  --color-text-inverse: #081426;
+
+  --color-brand-primary: #4f83ff;
+  --color-brand-primary-hover: #2f6bff;
+  --color-brand-primary-soft: rgba(79, 131, 255, 0.14);
+  --color-brand-accent: #22d3ee;
+  --color-brand-accent-soft: rgba(34, 211, 238, 0.12);
+
+  --color-border-default: #1c2d47;
+  --color-border-subtle: #14243a;
+  --color-border-strong: #2c466b;
+  --color-border-focus: #60a5fa;
+
+  --color-state-error: #fb7185;
+  --color-state-success: #34d399;
+  --color-state-warning: #fbbf24;
+
+  --color-chart-series-1: #2f6bff;
+  --color-chart-series-2: #22d3ee;
+
+  --gradient-brand: linear-gradient(135deg, var(--color-brand-primary) 0%, var(--color-brand-accent) 100%);
+  --gradient-hero: linear-gradient(135deg, #0b1830 0%, #0a1422 48%, #0a2230 100%);
+  --gradient-card: linear-gradient(160deg, #0d192a 0%, #0a1422 100%);
+  --gradient-sidebar: linear-gradient(180deg, #081222 0%, #060d18 100%);
+  --glow-brand: rgba(47, 107, 255, 0.35);
+  --glow-accent: rgba(34, 211, 238, 0.24);
+
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-glow: 0 0 0 1px rgba(47, 107, 255, 0.2), 0 18px 50px rgba(47, 107, 255, 0.16);
+  --shadow-accent-glow: 0 18px 50px rgba(34, 211, 238, 0.14);
+}
+
+:root,
+[data-theme='light'],
+[data-theme='dark'] {
+  --color-state-error-bg: color-mix(in srgb, var(--color-state-error) 12%, var(--color-bg-surface));
+  --color-state-error-text: var(--color-state-error);
+  --color-state-success-bg: color-mix(in srgb, var(--color-state-success) 12%, var(--color-bg-surface));
+  --color-state-success-text: var(--color-state-success);
+  --color-state-warning-bg: color-mix(in srgb, var(--color-state-warning) 12%, var(--color-bg-surface));
+  --color-state-warning-text: var(--color-state-warning);
+}

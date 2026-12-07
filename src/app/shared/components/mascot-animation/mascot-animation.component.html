@@ -1,0 +1,30 @@
+<div
+  class="mascot-animation"
+  [attr.data-state]="state"
+  aria-hidden="true"
+>
+  <div class="mascot-animation__stage">
+    <img
+      class="mascot-animation__layer mascot-animation__layer--base"
+      [src]="basePose"
+      alt=""
+      aria-hidden="true"
+      draggable="false"
+    />
+    @if (overlayPose; as overlay) {
+      <img
+        class="mascot-animation__layer mascot-animation__layer--overlay"
+        [src]="overlay"
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+      />
+    }
+    @if (state === 'celebration') {
+      <span class="mascot-animation__spark mascot-animation__spark--1"></span>
+      <span class="mascot-animation__spark mascot-animation__spark--2"></span>
+      <span class="mascot-animation__spark mascot-animation__spark--3"></span>
+      <span class="mascot-animation__spark mascot-animation__spark--4"></span>
+    }
+  </div>
+</div>

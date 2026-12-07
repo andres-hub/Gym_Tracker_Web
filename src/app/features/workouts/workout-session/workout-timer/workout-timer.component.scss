@@ -1,0 +1,169 @@
+@use '../../../../../styles/mixins' as ds;
+
+// Panel flotante del temporizador — ANG-015.
+// Componente presentacional; la lógica vive en la sesión. El host no genera
+// caja para no alterar el flujo (gap) de la pantalla de sesión.
+
+:host {
+  display: contents;
+}
+
+// Temporizador flotante, compacto y horizontal: tiempo a la izquierda y
+// acciones a la derecha. Móvil por encima de la bottom-nav; escritorio a
+// --space-4 del borde inferior.
+.workout-session__timer {
+  position: fixed;
+  inset-inline: var(--space-4);
+  inset-block-end: calc(
+    4.75rem + env(safe-area-inset-bottom, 0px) + var(--space-2)
+  );
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: auto;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-brand-primary) 30%, var(--color-border-default));
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-glass);
+  backdrop-filter: blur(16px) saturate(140%);
+  text-align: left;
+  box-shadow: var(--shadow-md), 0 12px 34px color-mix(in srgb, var(--color-brand-primary) 14%, transparent);
+  animation: workout-session-timer-in var(--duration-normal) var(--easing-standard);
+
+  @include ds.reduced-motion {
+    animation: none;
+  }
+
+  &[data-phase='rest'] {
+    border-color: var(--color-brand-accent);
+  }
+
+  &[data-phase='executing'] {
+    border-color: var(--color-brand-primary);
+  }
+
+  &[data-phase='exerciseComplete'] {
+    border-color: var(--color-state-success);
+    background-color: var(--color-state-success-bg);
+  }
+}
+
+@include ds.md {
+  .workout-session__timer {
+    // El sidebar ya no deja hueco a la bottom-nav: el panel se centra en el
+    // área de contenido y queda a --space-4 del borde inferior.
+    inset-inline-start: calc(14rem + var(--space-4));
+    inset-inline-end: var(--space-4);
+    inset-block-end: var(--space-4);
+  }
+}
+
+@keyframes workout-session-timer-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.workout-session__timer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.workout-session__timer-kicker {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.workout-session__timer-clock {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-display);
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-bold, 700);
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.workout-session__timer-hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  overflow-wrap: anywhere;
+}
+
+.workout-session__timer-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.workout-session__timer-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-brand-primary);
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  color: var(--color-brand-primary);
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
+
+  &:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--gradient-brand);
+    color: var(--color-text-on-accent);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+
+  @include ds.reduced-motion;
+}
+
+.workout-session__timer-action--primary {
+  border-color: transparent;
+  background: var(--gradient-brand);
+  color: var(--color-text-on-accent);
+}
+
+.workout-session__timer-message {
+  margin: 0;
+  color: var(--color-state-success-text);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}

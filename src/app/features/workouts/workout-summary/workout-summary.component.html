@@ -1,0 +1,237 @@
+<section
+  class="workout-summary"
+  role="region"
+  aria-label="Resumen del entrenamiento"
+  appScrollableRegion
+  [attr.aria-busy]="phase === 'loading' ? 'true' : null"
+>
+  <p class="visually-hidden" role="status" aria-live="polite">
+    {{ announcement }}
+  </p>
+
+  @if (phase === 'loading') {
+    <app-spinner label="Cargando el resumen del entrenamiento…" />
+  } @else if (phase === 'invalidId' || phase === 'error') {
+    <app-error-state
+      [title]="errorTitle"
+      [message]="errorMessage"
+      [showRetry]="phase === 'error'"
+      imageSrc=""
+      (retry)="load()"
+    />
+    <div class="workout-summary__actions">
+      <app-button variant="secondary" routerLink="/routines">
+        Volver a rutinas
+      </app-button>
+      <app-button variant="secondary" routerLink="/workouts">
+        Ver historial
+      </app-button>
+    </div>
+  } @else if (phase === 'empty') {
+    <app-empty-state
+      title="Este entrenamiento no tiene series registradas"
+      message="No se registró ninguna serie antes de finalizar."
+      imageSrc=""
+    >
+      <div class="workout-summary__actions">
+        <app-button routerLink="/routines">Volver a rutinas</app-button>
+        <app-button variant="secondary" routerLink="/workouts">
+          Ver historial
+        </app-button>
+      </div>
+    </app-empty-state>
+  } @else {
+    <app-card class="workout-summary__hero">
+      <div class="workout-summary__hero-copy">
+        <p class="workout-summary__kicker">Entrenamiento completado</p>
+        <h2 class="workout-summary__title">¡Buen trabajo!</h2>
+        <p class="workout-summary__lead">
+          Este es el resumen de lo que trabajaste hoy.
+        </p>
+      </div>
+
+      <dl class="workout-summary__metrics">
+        <div class="workout-summary__metric">
+          <dt>Ejercicios</dt>
+          <dd>{{ exercises.length }}</dd>
+        </div>
+        <div class="workout-summary__metric">
+          <dt>Series</dt>
+          <dd>{{ totalSets }}</dd>
+        </div>
+        <div class="workout-summary__metric">
+          <dt>Volumen (kg)</dt>
+          <dd>{{ totalVolume | number: '1.0-1' : 'es-CO' }}</dd>
+        </div>
+      </dl>
+    </app-card>
+
+    <div
+      class="workout-summary__flip"
+      [class.workout-summary__flip--back]="flipped"
+    >
+      <div class="workout-summary__flip-inner">
+        <div
+          class="workout-summary__face workout-summary__face--front"
+          [attr.inert]="flipped ? '' : null"
+          [attr.aria-hidden]="flipped ? 'true' : null"
+        >
+          <p
+            #musclesHeading
+            class="workout-summary__section-kicker"
+            tabindex="-1"
+          >
+            Músculos trabajados
+          </p>
+
+          @if (musclesLoading) {
+            <app-spinner label="Cargando músculos…" />
+          } @else if (frontZones.length > 0 || backZones.length > 0) {
+            <div class="workout-summary__map">
+              <app-muscle-map
+                [frontZones]="frontZones"
+                [backZones]="backZones"
+                [view]="view"
+                [pinnedMuscleId]="selectedMuscleId"
+                [previewMuscleId]="previewMuscleId"
+                [highlightedMuscleIds]="affectedMuscleIds"
+                [canFlip]="canFlip"
+                (flip)="onFlip()"
+                (zonePreview)="onZonePreview($event)"
+                (zonePin)="onZonePin($event)"
+              />
+            </div>
+            <p class="workout-summary__map-hint">
+              Toca un músculo de la mascota o usa los botones para ver tus
+              ejercicios.
+            </p>
+          } @else {
+            <p class="workout-summary__map-fallback">
+              No pudimos cargar el mapa muscular.
+            </p>
+          }
+
+          @if (groups.length > 0) {
+            <div
+              class="workout-summary__muscles"
+              role="group"
+              aria-label="Músculos trabajados"
+            >
+              @for (group of groups; track group.muscleId) {
+                <button
+                  type="button"
+                  class="workout-summary__muscle"
+                  [class.workout-summary__muscle--active]="
+                    group.muscleId === selectedMuscleId
+                  "
+                  [attr.aria-pressed]="group.muscleId === selectedMuscleId"
+                  (click)="selectMuscle(group.muscleId)"
+                >
+                  <span>{{ group.name }}</span>
+                  <span class="workout-summary__muscle-count">
+                    {{ group.exercises.length }}
+                  </span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <div
+          class="workout-summary__face workout-summary__face--back"
+          [attr.inert]="!flipped ? '' : null"
+          [attr.aria-hidden]="!flipped ? 'true' : null"
+        >
+          <section
+            class="workout-summary__exercises"
+            aria-live="polite"
+          >
+            <header class="workout-summary__exercises-head">
+              <div class="workout-summary__exercises-copy">
+                <p class="workout-summary__section-kicker">
+                  Ejercicios realizados
+                </p>
+                <h2
+                  #exerciseHeading
+                  class="workout-summary__exercises-title"
+                  tabindex="-1"
+                >
+                  {{ visibleTitle }}
+                </h2>
+              </div>
+              @if (groups.length > 0) {
+                <app-button variant="secondary" (click)="showMuscles()">
+                  Ver músculos
+                </app-button>
+              }
+            </header>
+
+            <p class="workout-summary__exercises-count">
+              {{ visibleExercises.length }}
+              {{ visibleExercises.length === 1 ? 'ejercicio' : 'ejercicios' }}
+              ·
+              {{ visibleSets }}
+              {{ visibleSets === 1 ? 'serie' : 'series' }}
+            </p>
+
+            <ul class="workout-summary__exercise-list">
+              @for (item of visibleExercises; track item.exercise.exerciseId) {
+                <li>
+                  <app-card class="workout-summary__exercise">
+                    <div class="workout-summary__exercise-head">
+                      <h3 class="workout-summary__exercise-name">
+                        {{ item.exercise.name }}
+                      </h3>
+                      @if (selectedGroup !== null) {
+                        <span
+                          class="workout-summary__role"
+                          [class.workout-summary__role--secondary]="
+                            item.role === 'secondary'
+                          "
+                        >
+                          {{ roleLabel(item.role) }}
+                        </span>
+                      }
+                      <span class="workout-summary__volume">
+                        {{ exerciseVolume(item.exercise) | number: '1.0-1' : 'es-CO' }}
+                        kg
+                      </span>
+                    </div>
+
+                    <ul class="workout-summary__set-list">
+                      @for (set of item.exercise.sets; track set.setNumber) {
+                        <li class="workout-summary__set">
+                          <span class="workout-summary__set-number">
+                            Serie {{ set.setNumber }}
+                          </span>
+                          <span class="workout-summary__set-value">
+                            {{ set.repetitions }} ×
+                            {{ set.weight | number: '1.0-2' : 'es-CO' }} kg
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                  </app-card>
+                </li>
+              }
+            </ul>
+
+            @if (musclesError) {
+              <p class="workout-summary__note">
+                No pudimos clasificar los ejercicios por músculo, pero aquí
+                tienes todo lo realizado.
+              </p>
+            }
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="workout-summary__actions">
+      <app-button routerLink="/routines">Volver a rutinas</app-button>
+      <app-button variant="secondary" routerLink="/workouts">
+        Ver historial
+      </app-button>
+    </div>
+  }
+</section>

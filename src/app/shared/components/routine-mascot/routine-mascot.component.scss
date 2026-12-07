@@ -1,0 +1,46 @@
+@use '../../../../styles/mixins' as ds;
+
+// Mascota de tarjeta de rutina: base 2:3 + capas de glow apiladas.
+// La base y cada capa comparten caja, así que el alineado es exacto.
+
+:host {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+}
+
+.routine-mascot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.routine-mascot__base,
+.routine-mascot__glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.routine-mascot__glow {
+  mix-blend-mode: screen;
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, var(--color-brand-accent) 45%, transparent)
+  );
+
+  @include ds.reduced-motion {
+    filter: none;
+  }
+}
+
+// Sobre superficies claras `screen` lava el cian; sin mezcla el glow se lee
+// como un tinte translúcido sobre la mascota.
+:host-context([data-theme='light']) .routine-mascot__glow {
+  mix-blend-mode: normal;
+}

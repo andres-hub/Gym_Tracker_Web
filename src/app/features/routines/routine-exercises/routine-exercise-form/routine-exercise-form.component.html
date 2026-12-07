@@ -1,0 +1,221 @@
+<form
+  class="routine-exercise-form"
+  [class.routine-exercise-form--global]="globalMessage.length > 0"
+  (submit)="onSubmit($event)"
+  novalidate
+>
+  <div class="routine-exercise-form__head">
+    <h2 class="routine-exercise-form__title">
+      {{ editing ? 'Editar ejercicio' : 'Configurar ejercicio' }}
+    </h2>
+    <button
+      type="button"
+      class="routine-exercise-form__close"
+      aria-label="Cerrar panel"
+      title="Cerrar"
+      [disabled]="saving"
+      (click)="cancelled.emit()"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M6 6l12 12M18 6 6 18" />
+      </svg>
+    </button>
+  </div>
+
+  <p class="routine-exercise-form__exercise">{{ exerciseName }}</p>
+
+  @if (hasAnimation && slug) {
+    <div class="routine-exercise-form__media">
+      <app-exercise-demo [slug]="slug" maxWidth="100%" [eager]="true" />
+    </div>
+  }
+
+  <div class="routine-exercise-form__grid">
+    <app-input
+      label="Series"
+      name="series"
+      type="number"
+      inputmode="numeric"
+      placeholder="Ej. 3"
+      [step]="1"
+      [value]="form.controls.series.value"
+      [disabled]="saving"
+      [invalid]="showError('series')"
+      [errorMessage]="message('series')"
+      (valueChange)="onChange('series', $event)"
+    >
+      <span appInputAction class="routine-exercise-form__trailing" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          focusable="false"
+        >
+          <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+          <path d="m3 12 9 5 9-5" />
+          <path d="m3 16 9 5 9-5" />
+        </svg>
+      </span>
+    </app-input>
+    <app-input
+      label="Repeticiones"
+      name="repetitions"
+      type="number"
+      inputmode="numeric"
+      placeholder="Ej. 10"
+      [step]="1"
+      [value]="form.controls.repetitions.value"
+      [disabled]="saving"
+      [invalid]="showError('repetitions')"
+      [errorMessage]="message('repetitions')"
+      (valueChange)="onChange('repetitions', $event)"
+    >
+      <span appInputAction class="routine-exercise-form__trailing" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          focusable="false"
+        >
+          <path d="m17 2 4 4-4 4" />
+          <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+          <path d="m7 22-4-4 4-4" />
+          <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+        </svg>
+      </span>
+    </app-input>
+    <app-input
+      label="Peso (kg)"
+      name="weight"
+      type="number"
+      inputmode="decimal"
+      placeholder="Ej. 50"
+      [step]="2.5"
+      [value]="form.controls.weight.value"
+      [disabled]="saving"
+      [invalid]="showError('weight')"
+      [errorMessage]="message('weight')"
+      (valueChange)="onChange('weight', $event)"
+    >
+      <span appInputAction class="routine-exercise-form__trailing" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          focusable="false"
+        >
+          <path d="M3 10v4" />
+          <path d="M6.5 7.5v9" />
+          <path d="M6.5 12h11" />
+          <path d="M17.5 7.5v9" />
+          <path d="M21 10v4" />
+        </svg>
+      </span>
+    </app-input>
+    <app-input
+      label="Descanso (segundos)"
+      name="restTimeSeconds"
+      type="number"
+      inputmode="numeric"
+      placeholder="Ej. 90"
+      [step]="15"
+      [value]="form.controls.restTimeSeconds.value"
+      [disabled]="saving"
+      [invalid]="showError('restTimeSeconds')"
+      [errorMessage]="message('restTimeSeconds')"
+      (valueChange)="onChange('restTimeSeconds', $event)"
+    >
+      <span appInputAction class="routine-exercise-form__trailing" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          focusable="false"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+      </span>
+    </app-input>
+  </div>
+
+  @if (globalMessage.length > 0) {
+    <p class="routine-exercise-form__global" role="alert">{{ globalMessage }}</p>
+  }
+
+  <div class="routine-exercise-form__actions">
+    <app-button
+      variant="secondary"
+      type="button"
+      [iconOnly]="true"
+      [circular]="true"
+      ariaLabel="Cancelar"
+      tooltip="Cancelar"
+      [disabled]="saving"
+      (click)="cancelled.emit()"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M6 6l12 12M18 6 6 18" />
+      </svg>
+    </app-button>
+    <app-button
+      type="submit"
+      [iconOnly]="true"
+      [circular]="true"
+      [ariaLabel]="editing ? 'Guardar cambios' : 'Agregar ejercicio'"
+      [tooltip]="editing ? 'Guardar cambios' : 'Agregar ejercicio'"
+      [loading]="saving"
+    >
+      @if (!saving) {
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      }
+    </app-button>
+  </div>
+</form>

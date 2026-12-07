@@ -1,0 +1,146 @@
+<section
+  class="list-routines"
+  [attr.aria-busy]="deleting || startingRoutineId !== null ? 'true' : null"
+>
+  @if (showSearch) {
+    <header class="list-routines__header">
+      <app-input
+        class="list-routines__search"
+        label="Buscar rutina"
+        name="search"
+        type="text"
+        icon="search"
+        placeholder="Buscar rutina"
+        [value]="searchValue"
+        (valueChange)="onSearchInput($event)"
+      />
+    </header>
+  }
+
+  @if (startError.length > 0) {
+    <p class="list-routines__start-error" role="alert">{{ startError }}</p>
+  }
+
+  @if (showActiveNotice) {
+    <p class="list-routines__active-notice" role="status">
+      Tienes un entrenamiento en curso. Finalízalo o continúalo desde la tarjeta inferior
+      para iniciar otra rutina.
+    </p>
+  }
+
+  <div
+    #results
+    class="list-routines__results"
+    role="region"
+    aria-label="Listado de rutinas"
+    appScrollableRegion
+  >
+    @if (loadingInitial) {
+      <app-spinner label="Cargando rutinas…" />
+    } @else if (showEmpty) {
+      <div class="list-routines__empty">
+        <div class="list-routines__hero">
+          <div class="list-routines__hero-copy">
+            <p class="list-routines__hero-kicker">Crear <span>rutina</span></p>
+            <p class="list-routines__hero-text">Organiza tu entrenamiento</p>
+
+            <h2 class="list-routines__empty-title">Aún no tienes rutinas</h2>
+            <p class="list-routines__empty-message">
+              Crea tu primera rutina y empieza a organizar tus entrenamientos.
+            </p>
+            <app-button class="list-routines__cta" routerLink="/routines/new">
+              Crea tu primera rutina
+            </app-button>
+          </div>
+          <img
+            class="list-routines__mascot"
+            src="/assets/mascot/mascot-thumbs-up.png"
+            alt=""
+            aria-hidden="true"
+          />
+        </div>
+      </div>
+    } @else if (showNoResults) {
+      <app-empty-state
+        title="No encontramos rutinas"
+        [message]="'No hay resultados para «' + searchTerm + '».'"
+        imageSrc=""
+      >
+        <app-button variant="secondary" (click)="clearSearch()">Limpiar búsqueda</app-button>
+      </app-empty-state>
+    } @else if (items.length > 0) {
+      <ul class="list-routines__list">
+        @for (routine of items; track routine.id) {
+          <li class="list-routines__item">
+            <app-routine-card
+              [routine]="routine"
+              [muscles]="musclesFor(routine.id)"
+              [openAction]="openActionFor(routine.id)"
+              [starting]="startingRoutineId === routine.id"
+              [active]="isActive(routine)"
+              [startDisabled]="
+                activeWorkout !== null ||
+                (startingRoutineId !== null && startingRoutineId !== routine.id) ||
+                deleting
+              "
+              (openActionChange)="onOpenActionChange(routine.id, $event)"
+              (edit)="onEdit(routine)"
+              (delete)="onDelete(routine)"
+              (start)="onStart(routine)"
+              (continue)="onContinue(routine)"
+            />
+          </li>
+        }
+      </ul>
+
+      <div #sentinel class="list-routines__sentinel" aria-hidden="true"></div>
+
+      @if (loadingMore) {
+        <app-spinner label="Cargando más rutinas…" />
+      }
+    }
+  </div>
+
+  @if (showFab) {
+    <a class="list-routines__fab" routerLink="/routines/new" aria-label="Crear rutina">
+      <svg
+        viewBox="0 0 24 24"
+        width="24"
+        height="24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        focusable="false"
+        aria-hidden="true"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </a>
+  }
+
+  @if (routineToDelete) {
+    <app-modal
+      [open]="true"
+      role="alertdialog"
+      title="Eliminar rutina"
+      [ariaDescribedBy]="deleteDescriptionId"
+      (closed)="onDeleteModalClosed()"
+    >
+      <p class="list-routines__delete-description" [id]="deleteDescriptionId">
+        ¿Eliminar «{{ routineToDelete.name }}»? Dejará de aparecer en tu listado y no podrás
+        volver a usar ese nombre.
+      </p>
+      <p class="list-routines__delete-hint">
+        Esta acción no se puede deshacer desde la aplicación.
+      </p>
+      <div appModalFooter class="list-routines__modal-actions">
+        <app-button variant="secondary" [disabled]="deleting" (click)="cancelDelete()">
+          Cancelar
+        </app-button>
+        <app-button [loading]="deleting" (click)="confirmDelete()">Eliminar</app-button>
+      </div>
+    </app-modal>
+  }
+</section>

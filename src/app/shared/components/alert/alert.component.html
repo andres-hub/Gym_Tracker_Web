@@ -1,0 +1,60 @@
+@if (alert$ | async; as alert) {
+  <app-modal
+    [open]="true"
+    variant="alert"
+    [role]="alert.variant === 'error' ? 'alertdialog' : 'dialog'"
+    [ariaLabelledBy]="titleId"
+    [ariaDescribedBy]="descriptionId"
+    (closed)="dismiss()"
+  >
+    <div
+      class="app-alert"
+      [class.app-alert--error]="alert.variant === 'error'"
+      [class.app-alert--success]="alert.variant === 'success'"
+    >
+      <span class="app-alert__icon" aria-hidden="true">
+        @if (alert.variant === 'error') {
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            focusable="false"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7.5v5.5" />
+            <path d="M12 16.5h.01" />
+          </svg>
+        } @else {
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            focusable="false"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="m8 12.5 2.7 2.7L16.5 9" />
+          </svg>
+        }
+      </span>
+
+      <h2 class="app-alert__title" [id]="titleId">{{ alert.title }}</h2>
+
+      <div class="app-alert__description" [id]="descriptionId">
+        <p class="app-alert__message">{{ alert.message }}</p>
+        @if (alert.variant === 'error' && alert.errorId !== null) {
+          <p class="app-alert__support">
+            Código de soporte: <code>{{ alert.errorId }}</code>
+          </p>
+        }
+      </div>
+    </div>
+
+    <app-button appModalFooter variant="primary" (click)="dismiss()">Entendido</app-button>
+  </app-modal>
+}

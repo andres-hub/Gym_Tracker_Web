@@ -1,0 +1,71 @@
+@use '../../../../../../styles/mixins' as ds;
+
+// Vista de selección de músculo — ANG-036/D8–D12. Una columna centrada, sin
+// chips ni Volver: título, subtítulo y mascota con giro.
+
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.muscle-select {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 0;
+}
+
+.muscle-select__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.muscle-select__title {
+  margin: 0;
+  font-size: var(--font-size-h2);
+}
+
+.muscle-select__hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.muscle-select__body {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  padding-block: var(--space-2);
+}
+
+.muscle-select__map {
+  width: min(16rem, 78vw);
+  flex: 0 0 auto;
+}
+
+.muscle-select__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  text-align: center;
+}
+
+@include ds.md {
+  .muscle-select__map {
+    width: clamp(12rem, 30vh, 17rem);
+  }
+}

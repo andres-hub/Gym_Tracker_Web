@@ -1,0 +1,34 @@
+<div class="muscle-select">
+  <header class="muscle-select__intro">
+    <h2 class="muscle-select__title">Elegir músculo</h2>
+    <p class="muscle-select__hint">Elige el músculo por el que quieres filtrar.</p>
+  </header>
+
+  @if (loading) {
+    <app-spinner label="Cargando músculos…" />
+  } @else if (error) {
+    <div class="muscle-select__state">
+      <p>No pudimos cargar los músculos.</p>
+      <app-button variant="secondary" (click)="retry.emit()">Reintentar</app-button>
+    </div>
+  } @else if (muscles.length === 0) {
+    <p class="muscle-select__state">No hay músculos disponibles.</p>
+  } @else if (showMap) {
+    <div class="muscle-select__body">
+      <app-muscle-map
+        class="muscle-select__map"
+        [frontZones]="frontZones"
+        [backZones]="backZones"
+        [view]="mascotView"
+        [pinnedMuscleId]="pinnedId"
+        [previewMuscleId]="previewId"
+        [canFlip]="canFlip"
+        (flip)="flip.emit()"
+        (zonePreview)="preview.emit($event)"
+        (zonePin)="select.emit($event)"
+      />
+    </div>
+  } @else {
+    <p class="muscle-select__state">No hay zonas de músculo disponibles.</p>
+  }
+</div>

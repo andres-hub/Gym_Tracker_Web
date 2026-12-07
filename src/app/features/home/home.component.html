@@ -1,0 +1,75 @@
+<section class="home">
+  <section class="home__hero">
+    <div class="home__hero-copy">
+      <h1 class="home__greeting">{{ greeting }}</h1>
+      <p class="home__subtitle">Cada entrenamiento te acerca a tu objetivo.</p>
+      <p class="home__accent">¡Vamos por un nuevo récord!</p>
+    </div>
+    <app-mascot-two-pose
+      class="home__mascot"
+      downSrc="/assets/mascot/mascot-standing.png"
+      upSrc="/assets/mascot/mascot-thumbs-up.png"
+      delay="0.65s"
+      duration="0.75s"
+    />
+  </section>
+
+  <app-next-workout-card />
+
+  <section class="home__metrics" aria-label="Métricas de entrenamiento">
+    @if (activityState$ | async; as activity) {
+      <app-metric-card
+        title="Actividad"
+        icon="clock"
+        [loading]="activity.status === 'loading'"
+        [error]="activity.status === 'error'"
+        [empty]="activity.data ? activity.data.hours === 0 && activity.data.days === 0 : false"
+        emptyMessage="¡Empieza hoy! Cada minuto de actividad cuenta."
+        [value]="activity.data ? formatHours(activity.data.hours) : ''"
+        [hint]="activity.data ? formatDays(activity.data.days) : ''"
+        (retry)="retryActivity()"
+      />
+    }
+
+    @if (completedState$ | async; as completed) {
+      <app-metric-card
+        title="Entrenamientos"
+        icon="dumbbell"
+        [loading]="completed.status === 'loading'"
+        [error]="completed.status === 'error'"
+        [empty]="completed.data ? completed.data.completedWorkouts === 0 : false"
+        emptyMessage="¡Tu primera sesión te espera! Es el momento de entrenar."
+        [value]="completed.data ? formatInteger(completed.data.completedWorkouts) : ''"
+        hint="Sesiones completadas"
+        (retry)="retryCompleted()"
+      />
+    }
+
+    @if (volumeState$ | async; as volume) {
+      <app-metric-card
+        title="Volumen total"
+        icon="disc"
+        [loading]="volume.status === 'loading'"
+        [error]="volume.status === 'error'"
+        [empty]="volume.data ? volume.data.totalVolumeKg === 0 : false"
+        emptyMessage="Aún no hay volumen registrado. ¡Levanta tu primera serie!"
+        [value]="volume.data ? formatVolume(volume.data.totalVolumeKg) : ''"
+        hint="Peso × repeticiones"
+        (retry)="retryVolume()"
+      />
+    }
+  </section>
+
+  @if (weeklyState$ | async; as weekly) {
+    <app-weekly-frequency
+      [bars]="weekly.data ? bars(weekly.data.dates) : []"
+      [totalSessions]="weekly.data ? weekly.data.dates.length : 0"
+      [delta]="weekly.data ? weekly.data.delta : null"
+      [empty]="weekly.data ? weekly.data.dates.length === 0 : false"
+      emptyMessage="Aún no entrenaste esta semana. ¡Es el momento de empezar!"
+      [loading]="weekly.status === 'loading'"
+      [error]="weekly.status === 'error'"
+      (retry)="retryWeekly()"
+    />
+  }
+</section>

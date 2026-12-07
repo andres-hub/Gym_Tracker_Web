@@ -1,0 +1,29 @@
+@use '../../../../styles/mixins' as ds;
+
+:host {
+  display: block;
+}
+
+.app-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+}
+
+.app-empty-state__image {
+  width: 10rem;
+  height: auto;
+  filter: drop-shadow(0 16px 28px color-mix(in srgb, var(--color-brand-primary) 18%, transparent));
+}
+
+.app-empty-state__title {
+  font-size: var(--font-size-h3);
+}
+
+.app-empty-state__message {
+  max-width: 32rem;
+  color: var(--color-text-secondary);
+}

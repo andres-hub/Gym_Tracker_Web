@@ -1,0 +1,89 @@
+@use '../../../../styles/mixins' as ds;
+
+:host {
+  display: contents;
+}
+
+.app-modal__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background-color: color-mix(in srgb, var(--color-neutral-950) 72%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.app-modal__dialog {
+  width: 100%;
+  max-width: 28rem;
+  max-height: calc(100vh - var(--space-8));
+  overflow: auto;
+  padding: var(--space-6);
+  background: var(--gradient-card);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg), var(--shadow-glow);
+
+  // Contenedor enfocado por script (no interactivo): sin anillo de foco.
+  &:focus {
+    outline: none;
+  }
+}
+
+.app-modal__title {
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-h2);
+}
+
+.app-modal__body {
+  margin-bottom: var(--space-6);
+}
+
+.app-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+// Variante para alertas de error: por encima de otros modales y con entrada
+// suave. El modal base conserva su comportamiento visual por defecto.
+.app-modal__overlay--alert {
+  z-index: 1100;
+  animation: app-modal-overlay-in var(--duration-normal) var(--easing-standard);
+
+  @include ds.reduced-motion;
+}
+
+.app-modal__dialog--alert {
+  animation: app-modal-dialog-in var(--duration-normal) var(--easing-standard);
+
+  @include ds.reduced-motion;
+}
+
+.app-modal__footer--alert {
+  justify-content: center;
+}
+
+@keyframes app-modal-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes app-modal-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,0 +1,189 @@
+@use '../../../../styles/mixins' as ds;
+
+:host {
+  display: block;
+}
+
+.app-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.app-input__label {
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+// Contenedor relativo del campo: aloja el icono leading opcional (§7.2) sin
+// alterar la geometría del `<input>` para quien no lo usa.
+.app-input__control {
+  position: relative;
+  display: flex;
+}
+
+// Icono leading (excepción autorizada ANG-003: SVG en línea, sin librerías).
+.app-input__icon {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+  transition: color var(--duration-fast) var(--easing-standard);
+
+  svg {
+    width: var(--space-5);
+    height: var(--space-5);
+  }
+}
+
+// El icono sigue el estado del campo: azul al enfocar, rojo si es inválido.
+.app-input__control:focus-within .app-input__icon {
+  color: var(--color-brand-primary);
+}
+
+.app-input__control--invalid .app-input__icon {
+  color: var(--color-state-error);
+}
+
+.app-input__field {
+  width: 100%;
+  min-height: 50px;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-body);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-input);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  // Integra los controles nativos del navegador (spin buttons de
+  // `type="number"`, caret, autofill) con el tema claro del Design System.
+  color-scheme: light;
+  transition: border-color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard);
+
+  &::placeholder {
+    color: var(--color-text-placeholder);
+  }
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-border-strong);
+  }
+
+  // Enfoque: borde de marca + halo contenido, suficiente para leer el foco sin
+  // el halo de 6 px que recortaba en contenedores ajustados.
+  &:focus-visible {
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-primary) 18%, transparent);
+    @include ds.focus-ring;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+// Tema oscuro: los controles nativos siguen la paleta oscura del navegador en
+// lugar de forzar el esquema claro. Mismo mecanismo `data-theme` que el resto
+// de componentes del Design System.
+:host-context([data-theme='dark']) .app-input__field {
+  color-scheme: dark;
+}
+
+// Flechas de los inputs numéricos (series, repeticiones, peso, descanso,
+// intervalo): visibles, pero discretas e integradas en el campo; ganan
+// contraste al pasar el puntero o al enfocar. No se ocultan ni se sustituyen.
+.app-input__field[type='number'] {
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    height: 1.5rem;
+    margin-inline-start: var(--space-1);
+    opacity: 0.5;
+    cursor: pointer;
+    transition: opacity var(--duration-fast) var(--easing-standard);
+  }
+
+  &:hover::-webkit-inner-spin-button,
+  &:hover::-webkit-outer-spin-button,
+  &:focus::-webkit-inner-spin-button,
+  &:focus::-webkit-outer-spin-button {
+    opacity: 1;
+  }
+}
+
+// Tema oscuro: en Chrome el spinner nativo pinta un recuadro gris propio de la
+// capa del navegador que `background` no puede anular (se ignora). Para dejar
+// únicamente las flechas blancas sobre el fondo del campo:
+//   - `color-scheme: light` en el pseudo-elemento fuerza el glifo oscuro del
+//     control claro, que no lleva relleno claro visible.
+//   - `filter: invert(1) brightness(3)` invierte ese glifo y lo lleva a blanco.
+//   - `mix-blend-mode: lighten` descarta el recuadro resultante (negro) contra
+//     el fondo azul del campo y conserva las flechas nítidas en blanco.
+// El control sigue siendo el spinner nativo (no se oculta ni se sustituye) y
+// mantiene su opacidad/contraste alto en hover y focus.
+:host-context([data-theme='dark']) .app-input__field[type='number'] {
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    background: transparent;
+    color-scheme: light;
+    opacity: 1;
+    filter: invert(1) brightness(3);
+    mix-blend-mode: lighten;
+  }
+
+  &:hover::-webkit-inner-spin-button,
+  &:hover::-webkit-outer-spin-button,
+  &:focus::-webkit-inner-spin-button,
+  &:focus::-webkit-outer-spin-button,
+  &:focus-visible::-webkit-inner-spin-button,
+  &:focus-visible::-webkit-outer-spin-button {
+    opacity: 1;
+  }
+}
+
+// Reserva el espacio del icono leading solo cuando se pasa `icon`.
+.app-input__field--icon {
+  padding-inline-start: calc(var(--space-3) + var(--space-5) + var(--space-2));
+}
+
+// Variante multilínea (textarea): altura mínima y redimensionado vertical.
+.app-input__field--multiline {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+// Acción proyectada opcional (p. ej. ojo de contraseña de ANG-003): reserva
+// el espacio de la derecha solo cuando existe, sin cambiar la API pública.
+.app-input__control:has([appInputAction]) .app-input__field {
+  padding-inline-end: calc(var(--space-4) + 2.75rem);
+}
+
+.app-input__field--invalid {
+  border-color: var(--color-state-error);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-state-error);
+  }
+
+  &:focus-visible {
+    border-color: var(--color-state-error);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-state-error) 16%, transparent);
+  }
+}
+
+.app-input__hint {
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
+}
+
+.app-input__error {
+  font-size: var(--font-size-caption);
+  color: var(--color-state-error-text);
+}

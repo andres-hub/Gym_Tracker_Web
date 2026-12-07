@@ -1,0 +1,194 @@
+@use '../../../../styles/mixins' as ds;
+
+:host {
+  display: block;
+}
+
+// La tarjeta se coloca en la columna derecha del `auth-layout` (el centrado
+// vertical y los márgenes los aporta el layout); aquí solo ancho y alineación.
+// Replica el patrón visual de Register para mantener la misma composición.
+.login {
+  width: 100%;
+}
+
+app-card {
+  width: 100%;
+  margin-inline: 0 auto;
+
+  // Tarjeta con borde azul eléctrico y brillo exterior sutil, igual que
+  // Register. Las capas usan `color-mix()` y tokens porque `--shadow-*` es
+  // `none` en tema oscuro; así el glow vale en ambos temas y se evitan hex.
+  ::ng-deep .app-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    border-color: color-mix(in srgb, var(--color-brand-primary) 45%, var(--color-border-default));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 20%, transparent),
+      0 24px 60px color-mix(in srgb, var(--color-brand-primary) 20%, transparent),
+      0 4px 16px color-mix(in srgb, var(--color-navy-800) 12%, transparent);
+    transition: border-color var(--duration-normal) var(--easing-standard),
+      box-shadow var(--duration-normal) var(--easing-standard);
+  }
+
+  ::ng-deep .app-card::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 3px;
+    background: var(--gradient-brand);
+  }
+}
+
+.login__header {
+  margin-bottom: var(--space-5);
+}
+
+.login__title {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.login__subtitle {
+  font-size: var(--font-size-body);
+  color: var(--color-text-secondary);
+}
+
+.login__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.login__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+// Ojo de visibilidad dentro del propio campo (slot `[appInputAction]`),
+// alineado a la derecha sobre `.app-input__control` (position: relative).
+.login__password-toggle {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--color-text-secondary);
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-full);
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard);
+
+  svg {
+    width: var(--space-5);
+    height: var(--space-5);
+  }
+
+  &:hover:not(:disabled) {
+    color: var(--color-brand-primary);
+    background-color: color-mix(in srgb, var(--color-brand-primary) 10%, transparent);
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  @include ds.reduced-motion;
+}
+
+.login__forgot {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: calc(-1 * var(--space-2));
+
+  a {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-brand-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color var(--duration-fast) var(--easing-standard);
+
+    &:hover {
+      color: var(--color-brand-primary-hover);
+    }
+
+    &:focus-visible {
+      @include ds.focus-ring;
+    }
+  }
+}
+
+.login__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+// Ancho completo del botón (patrón de Register): `app-button` encapsula su
+// `<button>` interno, que se alcanza con `::ng-deep` (junto con el radio de
+// `app-card`). El acabado vive en `button.component.scss`.
+.login__submit {
+  flex: 1;
+
+  ::ng-deep .app-button {
+    width: 100%;
+    letter-spacing: 0.01em;
+  }
+}
+
+.login__footer {
+  margin-top: var(--space-5);
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+  text-align: center;
+
+  a {
+    margin-left: var(--space-1);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-brand-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color var(--duration-fast) var(--easing-standard);
+
+    &:hover {
+      color: var(--color-brand-primary-hover);
+    }
+
+    &:focus-visible {
+      @include ds.focus-ring;
+    }
+  }
+}
+
+// ≥768 px: la columna del formulario es más ancha y la tarjeta queda pegada
+// al panel (ancho DS §4.4: ≈ 380–440 px); se acota el ritmo vertical.
+@include ds.md {
+  app-card {
+    max-width: 27.5rem;
+  }
+
+  .login__header {
+    margin-bottom: var(--space-6);
+  }
+
+  .login__footer {
+    margin-top: var(--space-6);
+  }
+}

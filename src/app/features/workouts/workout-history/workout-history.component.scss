@@ -1,0 +1,162 @@
+@use '../../../../styles/mixins' as ds;
+
+// Historial de entrenamientos — ANG-017.
+// Una sola columna centrada con el mismo ancho máximo que la lista de rutinas.
+// El scroll se comporta como en `.list-routines`: la región de resultados tiene
+// scroll propio en modo viewport (vía `appScrollableRegion`) y carga la página
+// siguiente al acercarse al centinela; en móvil desplaza el documento.
+
+:host {
+  display: block;
+  min-height: 0;
+}
+
+// Modo viewport: el host entra en la cadena flex del shell y deja que la
+// región de resultados acote el alto, igual que `app-list-routines`.
+@include ds.md-viewport {
+  :host {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.workout-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  // Misma columna centrada que `.list-routines`: encabezado, filtro, contador
+  // y lista comparten el ancho máximo; las tarjetas llenan la columna.
+  max-width: 46rem;
+  margin-inline: auto;
+  min-height: 0;
+  // El foco programático al volver sin tarjetas no debe pintar anillo.
+  &:focus {
+    outline: none;
+  }
+}
+
+.workout-history__filter {
+  flex: 0 0 auto;
+}
+
+.workout-history__filter-form {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+// Reserva bajo la fila el alto de una línea del mensaje de error de «Hasta».
+// Al sacar el error del flujo (más abajo) el alto de los campos no cambia y los
+// botones siguen alineados con el borde inferior de las cajas de fecha.
+// Solo aplica cuando fechas y acciones comparten fila (≥480 px).
+@include ds.sm {
+  .workout-history__filter-form--error {
+    padding-block-end: calc(var(--space-1) + var(--font-size-caption) * 1.5);
+  }
+}
+
+.workout-history__dates {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-3);
+  min-width: 0;
+  align-items: flex-end;
+}
+
+.workout-history__dates app-input {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+// El mensaje de validación se pinta en el espacio reservado por
+// `--error` para no empujar la etiqueta ni la caja del campo hacia arriba.
+// En <480 px la fila se envuelve y el error vuelve al flujo normal.
+@include ds.sm {
+  :host ::ng-deep .workout-history__dates .app-input__error {
+    position: absolute;
+    inset-block-start: calc(100% + var(--space-1));
+    inset-inline: 0;
+  }
+}
+
+.workout-history__filter-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-end;
+}
+
+.workout-history__filter-actions svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.workout-history__results {
+  min-width: 0;
+}
+
+.workout-history__count {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+// Una tarjeta por fila, al ancho completo de la columna; sin media queries de
+// 2/3 columnas.
+.workout-history__grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workout-history__grid-item {
+  display: flex;
+  min-width: 0;
+}
+
+// El host es de bloque: así la tarjeta ocupa el ancho de la celda igual que
+// `app-card.workout-history__filter` ocupa el de la columna.
+app-workout-history-card {
+  display: block;
+  width: 100%;
+}
+
+.workout-history__sentinel {
+  width: 100%;
+  height: 1px;
+}
+
+.workout-history__results app-spinner {
+  display: block;
+  margin-block-start: var(--space-3);
+}
+
+// En móviles estrictos (<480 px) los dos campos de fecha y los dos iconos no
+// caben en una fila sin recortar el control nativo: los iconos bajan juntos y
+// se alinean al borde derecho de las fechas.
+@include ds.xs {
+  .workout-history__filter-form {
+    flex-wrap: wrap;
+  }
+
+  .workout-history__dates {
+    flex: 1 1 100%;
+  }
+
+  .workout-history__filter-actions {
+    margin-inline-start: auto;
+  }
+}

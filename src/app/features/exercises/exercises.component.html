@@ -1,0 +1,92 @@
+<section class="exercises">
+  <header class="exercises__header">
+    <div class="exercises__heading">
+      <h1 class="exercises__title">Ejercicios</h1>
+      @if (!loading && !error) {
+        <p class="exercises__count">
+          {{ totalCount }} {{ totalCount === 1 ? 'ejercicio' : 'ejercicios' }}
+        </p>
+      }
+    </div>
+
+    <div class="exercises__filters">
+      <app-input
+        label="Buscar ejercicio"
+        name="exerciseName"
+        icon="search"
+        placeholder="Ej. Sentadilla"
+        [value]="nameValue"
+        (valueChange)="onName($event)"
+      />
+
+      <label class="exercises__field">
+        <span class="exercises__field-label">Dificultad</span>
+        <select
+          class="exercises__select"
+          name="exerciseDifficulty"
+          [value]="difficultyValue"
+          (change)="onDifficulty($any($event.target).value)"
+        >
+          <option value="">Todas</option>
+          <option value="1">Principiante</option>
+          <option value="2">Intermedio</option>
+          <option value="3">Avanzado</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  @if (loading) {
+    <app-spinner label="Cargando ejercicios…" />
+  } @else if (error) {
+    <div class="exercises__feedback" role="alert">
+      <p>No pudimos cargar los ejercicios.</p>
+      <app-button variant="secondary" (click)="retry()">Reintentar</app-button>
+    </div>
+  } @else if (items.length === 0) {
+    <div class="exercises__feedback">
+      @if (isEmptyCatalog) {
+        <app-empty-state
+          title="Todavía no hay ejercicios"
+          message="El catálogo se irá llenando a medida que se registren ejercicios."
+        />
+      } @else {
+        <app-empty-state
+          title="Sin resultados"
+          message="No encontramos ejercicios con esos filtros."
+        />
+        <app-button variant="secondary" (click)="clearFilters()">Limpiar filtros</app-button>
+      }
+    </div>
+  } @else {
+    <ul class="exercises__grid">
+      @for (exercise of items; track exercise.id) {
+        <li class="exercises__grid-item">
+          <app-exercise-card [exercise]="exercise" />
+        </li>
+      }
+    </ul>
+
+    @if (totalPages > 1) {
+      <nav class="exercises__pagination" aria-label="Paginación de ejercicios">
+        <app-button
+          variant="secondary"
+          [disabled]="page <= 1"
+          (click)="previousPage()"
+        >
+          Anterior
+        </app-button>
+
+        <span class="exercises__page-info">Página {{ page }} de {{ totalPages }}</span>
+
+        <app-button
+          variant="secondary"
+          [disabled]="page >= totalPages"
+          (click)="nextPage()"
+        >
+          Siguiente
+        </app-button>
+      </nav>
+    }
+  }
+</section>

@@ -1,0 +1,96 @@
+@use '../../../../styles/mixins' as ds;
+
+// Tarjeta de ejercicio — ANG-026.
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.exercise-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.exercise-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-card);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  transition:
+    border-color var(--duration-fast) var(--easing-standard),
+    box-shadow var(--duration-fast) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-standard);
+
+  &:hover,
+  &:focus-visible {
+    border-color: color-mix(in srgb, var(--color-brand-primary) 48%, var(--color-border-default));
+    box-shadow: 0 14px 32px color-mix(in srgb, var(--color-brand-primary) 14%, transparent);
+    transform: translateY(-3px);
+  }
+
+  @include ds.reduced-motion {
+    transition: none;
+    transform: none;
+  }
+}
+
+.exercise-card__name {
+  margin: 0;
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+.exercise-card__difficulty {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-brand-primary);
+  background: color-mix(in srgb, var(--color-brand-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-brand-accent) 40%, transparent);
+
+  &[data-difficulty='1'] {
+    color: var(--color-text-secondary);
+    background: var(--color-bg-surface-muted);
+    border-color: var(--color-border-default);
+  }
+}
+
+:host-context([data-theme='dark']) .exercise-card__difficulty {
+  color: var(--color-brand-accent);
+}
+
+.exercise-card__muscle {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.exercise-card__equipment {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-text-placeholder);
+}
+
+@include ds.md {
+  .exercise-card {
+    padding: var(--space-5);
+  }
+}

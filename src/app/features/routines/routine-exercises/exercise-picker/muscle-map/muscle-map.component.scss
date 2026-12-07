@@ -1,0 +1,170 @@
+@use '../../../../../../styles/mixins' as ds;
+
+// Mapa interactivo de la mascota — ANG-036. La imagen no se recorta: el glow
+// es un overlay SVG y el contenedor conserva la proporción 2:3.
+
+:host {
+  display: block;
+  width: min(9rem, 48vw);
+  min-width: 0;
+  justify-self: start;
+}
+
+@include ds.md {
+  :host {
+    width: 100%;
+  }
+}
+
+.muscle-map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.muscle-map__figure {
+  margin: 0;
+}
+
+.muscle-map__stage {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  background: radial-gradient(
+    circle at 50% 42%,
+    color-mix(in srgb, var(--color-brand-primary) 10%, var(--color-bg-surface-muted)),
+    transparent 72%
+  );
+}
+
+.muscle-map__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--easing-standard);
+  user-select: none;
+
+  &--active {
+    opacity: 1;
+  }
+
+  @include ds.reduced-motion;
+}
+
+.muscle-map__overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.muscle-map__glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: screen;
+  filter: drop-shadow(
+    0 0 5px color-mix(in srgb, var(--color-brand-accent) 45%, transparent)
+  );
+}
+
+.muscle-map__zone--has-glow {
+  &.muscle-map__zone--preview,
+  &.muscle-map__zone--pinned,
+  &.muscle-map__zone--focused {
+    // El glow detallado sustituye a la elipse difuminada.
+    fill-opacity: 0;
+    filter: none;
+  }
+}
+
+.muscle-map__zone {
+  fill: var(--color-brand-accent);
+  // Las zonas no dibujan elipses en reposo: son solo hit areas transparentes.
+  fill-opacity: 0;
+  stroke: none;
+  pointer-events: all;
+  cursor: pointer;
+  // Dos toques seguidos forman la selección táctil (D13); evita el doble-tap
+  // zoom del navegador sin bloquear pan ni pinch.
+  touch-action: manipulation;
+  transition: fill-opacity var(--duration-fast) var(--easing-standard);
+
+  &--preview {
+    fill-opacity: 0.42;
+    filter: blur(5px) drop-shadow(0 0 8px var(--color-brand-accent));
+  }
+
+  &--pinned {
+    fill-opacity: 0.3;
+    filter: blur(4px) drop-shadow(0 0 5px var(--color-brand-accent));
+  }
+
+  &--focused {
+    fill-opacity: 0.5;
+    filter: blur(5px) drop-shadow(0 0 9px var(--color-brand-accent));
+  }
+
+  // El foco visible es el glow + tooltip; se evita el contorno rectangular
+  // del navegador sobre el grupo SVG.
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+
+  @include ds.reduced-motion;
+}
+
+.muscle-map__tooltip {
+  position: absolute;
+  z-index: 5;
+  max-width: min(13.5rem, calc(100vw - 2rem));
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-inverse);
+  color: var(--color-text-on-accent);
+  border: 1px solid var(--color-border-strong);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - var(--space-2)));
+
+  &--below {
+    transform: translate(-50%, var(--space-2));
+  }
+}
+
+.muscle-map__tooltip-name {
+  display: block;
+}
+
+.muscle-map__tooltip-hint {
+  display: block;
+  margin-top: var(--space-1);
+  font-weight: var(--font-weight-regular);
+  opacity: 0.9;
+  white-space: normal;
+}
+
+.muscle-map__controls {
+  display: flex;
+  justify-content: center;
+}

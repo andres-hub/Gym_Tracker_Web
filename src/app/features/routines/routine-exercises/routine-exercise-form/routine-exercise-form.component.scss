@@ -1,0 +1,210 @@
+@use '../../../../../styles/mixins' as ds;
+
+// Formulario inline de ejercicio de rutina — ANG-011.
+
+:host {
+  display: block;
+}
+
+// ANG-035 (D1(a)/P-02): en modo viewport el host sigue siendo el contenedor
+// desplazable del formulario, pero se compacta para que el contenido quepa en
+// los tamaños de referencia. El padding de 8 px reserva el halo de foco de
+// 6 px y el anillo de 4 px en los cuatro lados, y `scroll-padding` deja el
+// mismo margen cuando el foco desplaza la región.
+//
+// Excepción local D1(a): la barra se oculta SOLO en este host (`scrollbar-width:
+// none` + `::-webkit-scrollbar` a 0) para no mostrar un carril vacío en el caso
+// normal. El desplazamiento se conserva con rueda, tacto, teclado y foco. No se
+// toca `[appScrollableRegion]`, la lista del catálogo ni la lista principal. En
+// móvil y emergencia la regla no se aplica: el formulario crece con el
+// documento y no hay doble scroll.
+@include ds.md-viewport {
+  :host {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    scrollbar-gutter: auto;
+    padding: var(--space-2);
+    scroll-padding: var(--space-2);
+
+    &::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+  }
+}
+
+// D5/D6 (ANG-035): el formulario ocupa el alto del host para que la animación
+// absorba el espacio libre y las acciones queden pegadas al fondo del panel.
+// En móvil/emergencia el host no tiene altura definida y `height: 100%`
+// resuelve a `auto`: el formulario crece con el documento y las acciones
+// quedan al final del contenido, sin flotar.
+.routine-exercise-form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: var(--space-2);
+}
+
+.routine-exercise-form__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.routine-exercise-form__title {
+  margin: 0;
+  font-size: var(--font-size-h3);
+}
+
+.routine-exercise-form__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--color-bg-surface-muted);
+    color: var(--color-text-primary);
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+}
+
+.routine-exercise-form__exercise {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+// D6 (ANG-035): bloque de animación elástico. En escritorio absorbe el alto
+// libre (flex-basis 0 para no robar espacio a los campos) y centra el demo;
+// el tamaño del demo se deriva de la altura disponible con `cqh`, acotado por
+// breakpoint. `container-type: size` no pinta ni recorta: solo mide el bloque.
+.routine-exercise-form__media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.routine-exercise-form__media app-exercise-demo {
+  display: block;
+  width: 200px;
+  max-width: 100%;
+}
+
+@include ds.xs {
+  .routine-exercise-form__media app-exercise-demo {
+    width: 180px;
+  }
+}
+
+@include ds.md-viewport {
+  .routine-exercise-form__media {
+    flex: 1 1 0;
+    // Reserva el caso retrato más alto (celda 1,522:1) para que, si la altura
+    // disponible es corta, el formulario desborde y use su scroll de
+    // emergencia en lugar de solapar la animación con los campos.
+    min-height: calc(150px * 1.522);
+    container-type: size;
+  }
+
+  .routine-exercise-form__media app-exercise-demo {
+    // Ocupa la altura libre sin superar el ancho del breakpoint; el mínimo de
+    // 150 px evita una animación diminuta en escritorio.
+    width: max(150px, min(170px, calc(100cqh / 1.522)));
+  }
+
+  // D7 (ANG-035): con mensaje global el bloque de animación cede ~30 px de
+  // reserva y el demo se ajusta para que 4 errores inline + global sigan
+  // cabiendo sin scroll y las acciones queden pegadas al fondo. Solo se reduce
+  // en este estado; sin mensaje global se conservan 170/220 px. La corrección
+  // de 2 px evita que el demo desborde su bloque por redondeo.
+  .routine-exercise-form--global .routine-exercise-form__media {
+    min-height: calc(150px * 1.522 - 30px);
+  }
+
+  @media (max-width: 1439px) {
+    .routine-exercise-form--global .routine-exercise-form__media app-exercise-demo {
+      width: max(120px, min(160px, calc((100cqh - 2px) / 1.522)));
+    }
+  }
+}
+
+// D6: en pantallas anchas la animación gana protagonismo. El margen de 2 px
+// conserva el tope de 220 px incluso cuando el bloque queda 1–2 px por debajo
+// del alto teórico del peor retrato: el hueco de 8 px absorbe la diferencia y
+// no hay recorte ni scroll.
+@media (min-width: 1440px) and (min-height: 640px) {
+  .routine-exercise-form__media app-exercise-demo {
+    width: max(150px, min(220px, calc((100cqh + 2px) / 1.522)));
+  }
+}
+
+.routine-exercise-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+// Icono decorativo a la derecha del campo, reutilizando el slot del login.
+.routine-exercise-form__trailing {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-text-secondary);
+  transform: translateY(-50%);
+  pointer-events: none;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.routine-exercise-form__grid app-input:focus-within .routine-exercise-form__trailing {
+  color: var(--color-brand-primary);
+}
+
+.routine-exercise-form__global {
+  margin: 0;
+  color: var(--color-state-error-text, var(--color-state-error));
+  font-size: var(--font-size-small);
+}
+
+.routine-exercise-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  // D5 (ANG-035): las acciones se anclan al fondo del formulario/panel.
+  margin-top: auto;
+}
+
+@include ds.xs {
+  .routine-exercise-form__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

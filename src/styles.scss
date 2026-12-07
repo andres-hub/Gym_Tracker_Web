@@ -1,0 +1,412 @@
+// styles.scss — Estilos globales de Gym Tracker.
+// Capa de tokens/temas del Design System (docs/design/design-system.md §5/§6).
+
+@use './styles/tokens';
+@use './styles/themes';
+@use './styles/reset';
+@use './styles/mixins';
+
+// ---------------------------------------------------------------------------
+// Tipografías autoalojadas (OFL 1.1): Barlow para lectura y Barlow Condensed
+// para titulares. Sin servicios externos de fuentes: los .woff2 se sirven desde
+// /assets/fonts/.
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Gym Tracker v2 · Barlow / Barlow Condensed (autoalojadas, OFL 1.1).
+// Titulares condensados para la energía atlética; Barlow para lectura.
+// ---------------------------------------------------------------------------
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/assets/fonts/barlow/barlow-latin-300-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/barlow/barlow-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/assets/fonts/barlow/barlow-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/assets/fonts/barlow/barlow-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/assets/fonts/barlow/barlow-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/assets/fonts/barlow-condensed/barlow-condensed-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/assets/fonts/barlow-condensed/barlow-condensed-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/assets/fonts/barlow-condensed/barlow-condensed-latin-700-normal.woff2') format('woff2');
+}
+
+// ---------------------------------------------------------------------------
+// Flechas de los inputs numéricos de la fila de serie (ANG-015).
+//
+// Se replican los spinners del formulario de ejercicios
+// (`shared/components/input/input.component.scss`): visibles y discretos, con
+// más contraste al pasar el puntero o al enfocar. No se ocultan ni se
+// sustituyen. Viven en el stylesheet global para no superar el presupuesto
+// `anyComponentStyle` del componente de fila.
+// ---------------------------------------------------------------------------
+
+.workout-session__set-input[type='number'] {
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    height: 1.5rem;
+    margin-inline-start: var(--space-1);
+    opacity: 0.5;
+    cursor: pointer;
+    transition: opacity var(--duration-fast) var(--easing-standard);
+  }
+
+  &:hover::-webkit-inner-spin-button,
+  &:hover::-webkit-outer-spin-button,
+  &:focus::-webkit-inner-spin-button,
+  &:focus::-webkit-outer-spin-button {
+    opacity: 1;
+  }
+}
+
+// Tema oscuro: mismo tratamiento que el formulario de ejercicios. El spinner
+// sigue siendo el control nativo; se fuerza el glifo claro y se descarta el
+// recuadro del navegador con `mix-blend-mode: lighten`.
+[data-theme='dark'] .workout-session__set-input[type='number'] {
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    background: transparent;
+    color-scheme: light;
+    opacity: 1;
+    filter: invert(1) brightness(3);
+    mix-blend-mode: lighten;
+  }
+
+  &:hover::-webkit-inner-spin-button,
+  &:hover::-webkit-outer-spin-button,
+  &:focus::-webkit-inner-spin-button,
+  &:focus::-webkit-outer-spin-button,
+  &:focus-visible::-webkit-inner-spin-button,
+  &:focus-visible::-webkit-outer-spin-button {
+    opacity: 1;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Regiones desplazables internas — ANG-024 (D1, T-ANG024-03).
+//
+// Solo en modo viewport (≥768 px de ancho y ≥640 px de alto) las regiones
+// declaradas con `appScrollableRegion` reciben scroll propio. En móvil y en el
+// modo emergencia se conserva el flujo natural y el scroll de documento.
+// La directiva `ScrollableRegionDirective` es la que decide si la región
+// necesita `tabindex="0"` (solo cuando desborda de verdad).
+// ---------------------------------------------------------------------------
+
+@media (min-width: 768px) and (min-height: 640px) {
+  // Contrato de alto de las rutas con región interna (ANG-024, D1). La cadena
+  // flex deja que la región acote el alto sin `overflow: hidden` en el shell.
+  app-list-routines,
+  app-create-routine,
+  app-routine-exercises,
+  app-workout-history,
+  app-workout-summary {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  app-list-routines .list-routines,
+  app-create-routine .create-routine,
+  app-routine-exercises .routine-exercises,
+  app-routine-exercises .routine-exercises__layout,
+  app-workout-history .workout-history,
+  app-workout-summary .workout-summary {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  // D-01 (ANG-024): la banda del stepper conserva su alto natural y no se
+  // comprime dentro de la columna flex; todo el ajuste sobrante lo absorbe la
+  // región del formulario. ANG-030: el `flex: 0 0 auto` vive en el host del
+  // stepper de cada pantalla, no en una cabecera interna.
+  // D-01 (ANG-027): todas las regiones, incluida la del formulario de rutina,
+  // muestran la barra de scroll cuando desbordan; no hay excepción por ruta.
+  [appScrollableRegion] {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    // La contención de pintura evita que el desbordamiento interno de la
+    // región se propague al área desplazable del documento. El temporizador
+    // fijo de la sesión vive fuera de la región para no quedar contenido.
+    contain: paint;
+  }
+}
+
+[appScrollableRegion]:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: -2px;
+}
+
+// ---------------------------------------------------------------------------
+// ANG-028 — Compactación de la edición de rutina en PC.
+//
+// Solo se aplica al modo edición (`.create-routine--edit`) y la densidad se
+// decide por ALTURA: densa para PC (≥1024 px) con altura <900 px (1024×768,
+// 1280×800 y 1366×768); laxa solo con `min-width:1280px` y `min-height:900px`
+// (1440×900). 1024×640 queda fuera de D3 con barra visible y sin D5. Creación,
+// tablet (768×1024), móvil y emergencia conservan sus reglas. No se cambia el
+// número de columnas ni se reduce la descripción por debajo de sus 3 filas.
+// ---------------------------------------------------------------------------
+
+@media (min-width: 1024px) and (min-height: 640px) {
+  // Dos clases para superar la especificidad de `.create-routine[_ngcontent-*]`.
+  app-create-routine .create-routine.create-routine--edit {
+    gap: var(--space-2); // 16 → 8 px: la región gana 8 px de caja.
+  }
+
+  // `app-card` es un componente hijo: el selector global alcanza su `.app-card`
+  // sin `::ng-deep`. Solo cambia el padding vertical; el horizontal sigue en 24.
+  app-create-routine .create-routine--edit app-card .app-card {
+    padding-block: var(--space-2); // 24 → 8 px
+  }
+
+  app-create-routine .create-routine--edit .create-routine__field {
+    position: relative;
+  }
+
+  app-create-routine .create-routine--edit .create-routine__field .app-input {
+    gap: 2px; // 4 → 2 px entre etiqueta, control y ayuda.
+  }
+
+  app-create-routine .create-routine--edit .create-routine__field .app-input__field {
+    padding-block: var(--space-2); // 12 → 8 px; altura efectiva 44 px.
+    min-height: 44px;
+  }
+
+  // La descripción conserva sus 3 filas y su resize vertical.
+  app-create-routine .create-routine--edit .create-routine__field
+    textarea.app-input__field--multiline {
+    min-height: 6rem;
+  }
+
+  // Contadores en la esquina superior derecha, en la línea de la etiqueta.
+  app-create-routine .create-routine--edit .create-routine__counter {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin-top: 0;
+  }
+
+  app-create-routine .create-routine--edit .create-routine__field--spaced,
+  app-create-routine .create-routine--edit .create-routine__frequency,
+  app-create-routine .create-routine--edit .create-routine__days {
+    margin-top: var(--space-1); // 16 → 4 px
+  }
+
+  app-create-routine .create-routine--edit .create-routine__legend {
+    line-height: var(--line-height-tight); // 22.5 → 18 px; tamaño intacto.
+  }
+
+  app-create-routine .create-routine--edit .create-routine__hint {
+    margin: 2px 0 var(--space-1); // 4/8 → 2/4 px
+    line-height: var(--line-height-tight); // 19.5 → 15.6 px
+  }
+
+  app-create-routine .create-routine--edit .create-routine__options {
+    gap: var(--space-1); // 12 → 4 px; sigue siendo una columna.
+  }
+
+  app-create-routine .create-routine--edit .create-routine__option {
+    min-height: 44px;
+    padding-block: var(--space-2); // 12 → 8 px
+  }
+
+  // En el tramo denso —PC ≥1024 px con altura <900 px (1024×768, 1280×800 y
+  // 1366×768)— título y explicación van en la misma línea para que cada opción
+  // baje a 44 px. 1440×900 usa la densidad laxa. Sigue habiendo una tarjeta
+  // por fila.
+  app-create-routine .create-routine--edit .create-routine__option-copy {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-1);
+  }
+
+  app-create-routine .create-routine--edit .create-routine__day-grid {
+    margin-top: var(--space-1); // 8 → 4 px
+  }
+
+  app-create-routine .create-routine--edit .create-routine__actions {
+    margin-top: var(--space-1); // 20 → 4 px
+  }
+}
+
+@media (min-width: 1280px) and (min-height: 900px) {
+  // En 1440×900 sobran 112 px: se relaja la densidad manteniendo el no-scroll.
+  app-create-routine .create-routine--edit app-card .app-card {
+    padding-block: var(--space-4); // 8 → 16 px
+  }
+
+  app-create-routine .create-routine--edit .create-routine__field--spaced,
+  app-create-routine .create-routine--edit .create-routine__frequency,
+  app-create-routine .create-routine--edit .create-routine__days {
+    margin-top: var(--space-2); // 4 → 8 px
+  }
+
+  app-create-routine .create-routine--edit .create-routine__hint {
+    margin: var(--space-1) 0 var(--space-2); // 2/4 → 4/8 px
+    line-height: var(--line-height-normal);
+  }
+
+  app-create-routine .create-routine--edit .create-routine__options {
+    gap: var(--space-2); // 4 → 8 px
+  }
+
+  // Se recupera la composición original de dos líneas por opción.
+  app-create-routine .create-routine--edit .create-routine__option-copy {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  app-create-routine .create-routine--edit .create-routine__actions {
+    margin-top: var(--space-2); // 4 → 8 px
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Gym Tracker v2 — capa global de ambiente
+// Tinta profunda, halos de marca y una retícula sutil; no altera el layout.
+// ---------------------------------------------------------------------------
+body {
+  background-color: var(--color-bg-canvas);
+  background-image:
+    radial-gradient(1200px 620px at 88% -12%, var(--glow-brand), transparent 62%),
+    radial-gradient(900px 520px at -8% 108%, var(--glow-accent), transparent 60%);
+  background-attachment: fixed;
+}
+
+app-root {
+  display: block;
+  min-height: 100dvh;
+}
+
+h1,
+h2,
+.display-title {
+  letter-spacing: var(--tracking-tight);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-brand-primary) 34%, transparent);
+  color: var(--color-text-primary);
+}
+
+* {
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border: 3px solid transparent;
+  border-radius: var(--radius-full);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-brand-primary);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+.v2-kicker {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+}
+
+.v2-surface {
+  background: var(--gradient-card);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+}
+
+.v2-glow {
+  box-shadow: var(--shadow-glow);
+}
+
+// ---------------------------------------------------------------------------
+// Gym Tracker v2 — jerarquía editorial
+// Titulares condensados en mayúsculas: firma atlética de la app. Los títulos
+// de sección conservan caja alta/baja para no competir con el h1.
+// ---------------------------------------------------------------------------
+h1 {
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+h2 {
+  font-weight: var(--font-weight-semibold);
+  text-wrap: balance;
+}
+
+// Enlaces de contenido (no botones): subrayado al pasar el puntero con un
+// desplazamiento contenido, coherente en todas las pantallas.
+.prose a {
+  color: var(--color-brand-primary);
+  text-underline-offset: 3px;
+  transition: color var(--duration-fast) var(--easing-standard);
+
+  &:hover {
+    color: var(--color-brand-primary-hover);
+  }
+}

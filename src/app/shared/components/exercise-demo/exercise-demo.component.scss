@@ -1,0 +1,63 @@
+:host {
+  display: block;
+}
+
+.exercise-demo {
+  margin: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+/*
+ * La hoja se reproduce saltando de celda en celda:
+ *   background-size: (nº celdas × 100 %) 100 %
+ *   background-position-x: 0 % → 100 %
+ *   steps(nº celdas, jump-none) → una posición por celda
+ * Con una imagen más ancha que el contenedor, el porcentaje de
+ * `background-position` se mide sobre un rango negativo, así que los valores
+ * POSITIVOS desplazan la imagen hacia la izquierda. Con N celdas el rango es
+ * (N-1) anchos y los saltos caen exactamente en cada celda.
+ */
+.exercise-demo__sheet {
+  width: 100%;
+  background-repeat: no-repeat;
+  background-position-x: 0;
+  animation-name: exercise-demo-play;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  will-change: background-position;
+
+  /* Misma sombra de marca que el resto de mascotas (ANG-006 / ANG-007),
+     escalada al tamaño de la demostración. */
+  filter: drop-shadow(
+    0 14px 28px color-mix(in srgb, var(--color-brand-accent) 30%, transparent)
+  );
+}
+
+.exercise-demo__poster {
+  display: block;
+  width: 100%;
+  height: auto;
+
+  filter: drop-shadow(
+    0 14px 28px color-mix(in srgb, var(--color-brand-accent) 30%, transparent)
+  );
+}
+
+@keyframes exercise-demo-play {
+  from {
+    background-position-x: 0;
+  }
+
+  to {
+    background-position-x: 100%;
+  }
+}
+
+/* Con movimiento reducido el componente usa el póster, pero por si acaso. */
+@media (prefers-reduced-motion: reduce) {
+  .exercise-demo__sheet {
+    animation: none;
+  }
+}

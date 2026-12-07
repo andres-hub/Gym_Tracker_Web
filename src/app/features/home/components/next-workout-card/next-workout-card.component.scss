@@ -1,0 +1,127 @@
+@use '../../../../../styles/mixins' as ds;
+
+// Botón flotante «Siguiente entrenamiento» del Home — REQ-050.
+
+:host {
+  --next-workout-fab-bottom: calc(
+    4.75rem + env(safe-area-inset-bottom, 0px) + var(--space-3)
+  );
+
+  display: block;
+}
+
+.next-workout__fab {
+  position: fixed;
+  z-index: 20;
+  inset-inline-end: var(--space-4);
+  inset-block-end: var(--next-workout-fab-bottom);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: calc(100vw - 2 * var(--space-4));
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text-on-accent);
+  text-align: start;
+  background: var(--gradient-brand);
+  border: 0;
+  border-radius: var(--radius-full);
+  box-shadow:
+    var(--shadow-md),
+    0 10px 26px color-mix(in srgb, var(--color-brand-primary) 30%, transparent);
+  cursor: pointer;
+  transition:
+    filter var(--duration-fast) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-standard);
+
+  &:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: default;
+    transform: none;
+  }
+}
+
+.next-workout__fab-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.next-workout__fab-kicker {
+  font-size: 0.625rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.next-workout__fab-name {
+  max-width: 14rem;
+  overflow: hidden;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.next-workout__fab-spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-top-color: currentColor;
+  border-radius: var(--radius-full);
+  animation: next-workout-spin 800ms linear infinite;
+
+  @include ds.reduced-motion;
+}
+
+.next-workout__fab-error {
+  position: fixed;
+  z-index: 20;
+  inset-inline-end: var(--space-4);
+  inset-block-end: calc(
+    var(--next-workout-fab-bottom) + 3.75rem + var(--space-2)
+  );
+  max-width: min(18rem, calc(100vw - 2 * var(--space-4)));
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-state-error);
+  font-size: var(--font-size-small);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-state-error);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+@keyframes next-workout-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@include ds.md {
+  :host {
+    --next-workout-fab-bottom: var(--space-6);
+  }
+
+  .next-workout__fab {
+    inset-inline-end: var(--space-6);
+  }
+
+  .next-workout__fab-error {
+    inset-inline-end: var(--space-6);
+  }
+}

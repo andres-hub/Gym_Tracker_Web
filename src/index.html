@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>Gym Tracker</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/png" href="assets/logos/favicon-logo-dark.png">
+  <script>
+    // Anti-destello ANG-024 (D5) + favicon por tema ANG-025 (D3).
+    // Debe coincidir con ThemeService.resolveInitialTheme() y con
+    // FAVICON_BY_THEME: misma clave, mismos valores válidos y mismas rutas.
+    // El atributo estático `data-theme="dark"` y el href del <link> garantizan
+    // tema e icono oscuros incluso sin JS.
+    (function () {
+      var theme = 'dark';
+      var icons = {
+        dark: 'assets/logos/favicon-logo-dark.png',
+        light: 'assets/logos/favicon-logo-light.png'
+      };
+      try {
+        var stored = window.localStorage.getItem('gym-tracker-theme');
+        if (stored === 'light' || stored === 'dark') {
+          theme = stored;
+        }
+      } catch (error) {
+        // localStorage restringido: se mantiene el valor por defecto.
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+      var icon = document.querySelector('link[rel="icon"]');
+      if (icon && icon.getAttribute('href') !== icons[theme]) {
+        icon.setAttribute('href', icons[theme]);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<a class="exercise-card" [routerLink]="['/exercises', exercise.id]">
+  <div class="exercise-card__head">
+    <h3 class="exercise-card__name">{{ exercise.name }}</h3>
+    <span class="exercise-card__difficulty" [attr.data-difficulty]="exercise.difficulty">
+      {{ difficultyLabel }}
+    </span>
+  </div>
+
+  <p class="exercise-card__muscle">{{ exercise.primaryMuscleName }}</p>
+
+  @if (equipmentLabel.length > 0) {
+    <p class="exercise-card__equipment">{{ equipmentLabel }}</p>
+  } @else {
+    <p class="exercise-card__equipment">Peso corporal</p>
+  }
+</a>

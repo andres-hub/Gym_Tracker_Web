@@ -1,0 +1,81 @@
+@use '../../../../../styles/mixins' as ds;
+
+// Lista de series del detalle — ANG-018 (D4a).
+// Etiquetas visibles y pares etiqueta/valor: 2 columnas en móvil, 3 en tablet
+// y 6 en escritorio. Sin scroll horizontal ni tabla densa.
+
+:host {
+  display: block;
+}
+
+.workout-series-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workout-series-list__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-border-default);
+
+  &:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+}
+
+.workout-series-list__title {
+  margin: 0;
+  font-size: var(--font-size-h3);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.workout-series-list__data {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.workout-series-list__pair {
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-surface-muted);
+}
+
+.workout-series-list__pair dt {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+}
+
+.workout-series-list__pair dd {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+@include ds.md {
+  .workout-series-list__data {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@include ds.lg {
+  .workout-series-list__data {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

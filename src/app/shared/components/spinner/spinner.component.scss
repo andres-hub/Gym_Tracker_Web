@@ -1,0 +1,30 @@
+@use '../../../../styles/mixins' as ds;
+
+:host {
+  display: inline-flex;
+}
+
+.app-spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+}
+
+.app-spinner__circle {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid color-mix(in srgb, var(--color-brand-primary) 20%, transparent);
+  border-top-color: var(--color-brand-accent);
+  border-radius: var(--radius-full);
+  animation: app-spinner-spin 0.8s linear infinite;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-brand-accent) 25%, transparent);
+
+  @include ds.reduced-motion;
+}
+
+@keyframes app-spinner-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

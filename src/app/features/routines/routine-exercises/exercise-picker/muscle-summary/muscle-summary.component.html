@@ -1,0 +1,34 @@
+@if (muscle; as selected) {
+  <div class="muscle-summary">
+    <span class="muscle-summary__chip">{{ selected.name }}</span>
+    <button
+      #changeButton
+      type="button"
+      class="exercise-picker__change"
+      (click)="change.emit()"
+    >
+      <svg
+        class="exercise-picker__change-icon"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M4 8h12l-3-3" />
+        <path d="M20 16H8l3 3" />
+      </svg>
+      Cambiar músculo
+    </button>
+    @if (showClear) {
+      <button type="button" class="exercise-picker__clear" (click)="clear.emit()">
+        Limpiar
+      </button>
+    }
+  </div>
+}

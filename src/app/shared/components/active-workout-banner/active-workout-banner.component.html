@@ -1,0 +1,31 @@
+@if (visible$ | async; as active) {
+  <div class="active-workout-banner">
+    <div class="active-workout-banner__info" role="status" aria-live="polite" aria-atomic="true">
+      <span class="active-workout-banner__kicker">Entrenamiento en curso</span>
+      <span class="active-workout-banner__name">{{ active.routineName }}</span>
+    </div>
+    <button
+      type="button"
+      class="active-workout-banner__button"
+      [attr.aria-label]="'Continuar entrenamiento con ' + active.routineName"
+      (click)="continueWorkout(active)"
+    >
+      <span class="active-workout-banner__label">Continuar</span>
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        focusable="false"
+        aria-hidden="true"
+      >
+        <path d="M5 12h14" />
+        <path d="m13 6 6 6-6 6" />
+      </svg>
+    </button>
+  </div>
+}

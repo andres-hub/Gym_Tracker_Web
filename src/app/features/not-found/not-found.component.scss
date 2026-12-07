@@ -1,0 +1,226 @@
+@use '../../../styles/mixins' as ds;
+
+// Página de error 404 — ANG-006.
+// Fondo de marca y composición en columna centrada, según el mockup
+// `assets/mockups/desktop/notfund.png`. Solo tokens y `color-mix()`.
+
+:host {
+  display: block;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-color: var(--color-bg-canvas);
+  background-image:
+    radial-gradient(
+      circle at 50% 6%,
+      color-mix(in srgb, var(--color-brand-accent) 16%, transparent),
+      transparent 30rem
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-brand-primary) 7%, var(--color-bg-canvas)),
+      var(--color-bg-canvas) 52%
+    );
+  color: var(--color-text-primary);
+}
+
+// En oscuro el mockup manda: navy profunda y glow cian.
+:host-context([data-theme='dark']) {
+  background-image:
+    radial-gradient(
+      circle at 50% 6%,
+      color-mix(in srgb, var(--color-brand-accent) 20%, transparent),
+      transparent 32rem
+    ),
+    linear-gradient(165deg, var(--color-navy-800), var(--color-bg-canvas) 58%);
+}
+
+.not-found {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: var(--space-5) var(--space-4) var(--space-8);
+}
+
+// Franja diagonal decorativa.
+.not-found::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    115deg,
+    transparent 0 6rem,
+    color-mix(in srgb, var(--color-brand-accent) 5%, transparent) 6rem 6.2rem,
+    transparent 6.2rem 12rem
+  );
+}
+
+.not-found__header {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 72rem;
+}
+
+.not-found__logo {
+  width: 9.5rem;
+  height: auto;
+}
+
+.not-found__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding-block: var(--space-6) var(--space-8);
+  text-align: center;
+}
+
+.not-found__mascot {
+  width: clamp(13rem, 56vw, 19rem);
+  height: auto;
+  filter: drop-shadow(
+    0 18px 36px color-mix(in srgb, var(--color-brand-accent) 26%, transparent)
+  );
+}
+
+.not-found__code {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: clamp(4.5rem, 19vw, calc(var(--font-size-display) * 3));
+  font-weight: var(--font-weight-bold);
+  line-height: 0.9;
+  letter-spacing: 0.03em;
+  color: var(--color-text-primary);
+  text-shadow: 0 0 1.75rem color-mix(in srgb, var(--color-brand-accent) 45%, transparent);
+}
+
+.not-found__title {
+  max-width: 32rem;
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: clamp(var(--font-size-h2), 6vw, var(--font-size-display));
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-primary);
+}
+
+// En claro el cian no se usa como texto (§8): el acento pasa a azul de marca.
+.not-found__title-accent {
+  color: var(--color-brand-primary);
+}
+
+:host-context([data-theme='dark']) .not-found__title-accent {
+  color: var(--color-brand-accent);
+}
+
+.not-found__card {
+  width: 100%;
+
+  // Solo se ajusta el acabado del host del 404; no se modifica el compartido.
+  ::ng-deep .app-card {
+    border-radius: var(--radius-lg);
+    border-color: color-mix(in srgb, var(--color-brand-primary) 40%, var(--color-border-default));
+    background-color: color-mix(in srgb, var(--color-bg-surface) 90%, transparent);
+    box-shadow: 0 16px 40px color-mix(in srgb, var(--color-brand-primary) 16%, transparent);
+  }
+}
+
+.not-found__card-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: start;
+}
+
+.not-found__card-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  color: var(--color-brand-primary);
+}
+
+:host-context([data-theme='dark']) .not-found__card-icon {
+  color: var(--color-brand-accent);
+}
+
+.not-found__card-title {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.not-found__card-message {
+  margin: 0;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-secondary);
+}
+
+.not-found__cta {
+  width: 100%;
+  max-width: 24rem;
+  margin-block-start: var(--space-2);
+
+  ::ng-deep .app-button {
+    width: 100%;
+  }
+}
+
+.not-found__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  text-align: center;
+}
+
+.not-found__footer-line {
+  flex: 1;
+  height: 1px;
+  background-color: color-mix(in srgb, var(--color-border-strong) 60%, transparent);
+}
+
+.not-found__footer-text {
+  margin: 0;
+}
+
+@include ds.md {
+  .not-found {
+    padding-block: var(--space-6) var(--space-9);
+  }
+
+  .not-found__logo {
+    width: 11rem;
+  }
+
+  .not-found__main {
+    gap: var(--space-4);
+    max-width: 44rem;
+  }
+
+  .not-found__mascot {
+    width: clamp(12rem, 20vw, 15rem);
+  }
+
+  .not-found__card-content {
+    gap: var(--space-5);
+  }
+}

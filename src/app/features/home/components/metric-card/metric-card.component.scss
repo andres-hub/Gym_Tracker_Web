@@ -1,0 +1,198 @@
+@use '../../../../../styles/mixins' as ds;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+// La tarjeta compartida aporta superficie, borde y padding; en móvil se reduce
+// el padding para que el texto quepa en dos columnas.
+::ng-deep .app-card {
+  height: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+}
+
+.metric-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 6.5rem;
+}
+
+.metric-card__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-brand-primary);
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--color-brand-primary) 20%, transparent),
+      color-mix(in srgb, var(--color-brand-accent) 8%, transparent)
+    );
+  border: 1px solid color-mix(in srgb, var(--color-brand-primary) 24%, transparent);
+  border-radius: var(--radius-md);
+
+  svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+:host-context([data-theme='dark']) .metric-card__icon {
+  color: var(--color-brand-accent);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--color-brand-accent) 20%, transparent),
+    color-mix(in srgb, var(--color-brand-primary) 10%, transparent)
+  );
+  border-color: color-mix(in srgb, var(--color-brand-accent) 30%, transparent);
+}
+
+.metric-card__body {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.metric-card__title {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.metric-card__value {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: 1.75rem;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-text-primary);
+}
+
+.metric-card__hint {
+  margin: var(--space-1) 0 0;
+  font-size: 0.6875rem;
+  color: var(--color-text-secondary);
+}
+
+.metric-card__error {
+  margin: 0 0 var(--space-1);
+  font-size: 0.6875rem;
+  color: var(--color-text-secondary);
+}
+
+.metric-card__empty {
+  margin: 0;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-normal);
+  color: var(--color-brand-primary);
+}
+
+:host-context([data-theme='dark']) .metric-card__empty {
+  color: var(--color-brand-accent);
+}
+
+// D-02 (ANG-024): el sparkline comparte la esquina inferior derecha con el
+// hint. En la composición ancha (≥1440 px) la tarjeta conserva un carril libre
+// a la derecha del texto; por debajo, el hint puede alcanzar esa esquina (se
+// midió solape a 1280 y 1024), así que el adorno se oculta en lugar de reservar
+// espacio al texto: así no cambia la altura de la tarjeta ni el no-scroll de
+// `/home`.
+.metric-card__spark {
+  display: none;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 45%;
+  max-width: 6rem;
+  height: auto;
+  fill: none;
+  stroke: var(--color-brand-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+
+:host-context([data-theme='light']) .metric-card__spark {
+  stroke: var(--color-brand-primary);
+}
+
+@media (min-width: 1440px) {
+  .metric-card__spark {
+    display: block;
+  }
+}
+
+@include ds.sm {
+  ::ng-deep .app-card {
+    padding: var(--space-6);
+  }
+
+  .metric-card {
+    gap: var(--space-3);
+  }
+
+  .metric-card__icon {
+    width: 3rem;
+    height: 3rem;
+
+    svg {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+  }
+
+  .metric-card__title {
+    font-size: var(--font-size-caption);
+  }
+
+  .metric-card__value {
+    font-size: 2rem;
+  }
+
+  .metric-card__hint,
+  .metric-card__error {
+    font-size: var(--font-size-small);
+  }
+
+  .metric-card__empty {
+    font-size: var(--font-size-body);
+  }
+}
+
+// D2 (ANG-024): densidad de escritorio/tablet; conserva iconos y tipografía.
+@include ds.md {
+  ::ng-deep .app-card {
+    padding: var(--space-4);
+  }
+
+  .metric-card {
+    min-height: 5.5rem;
+  }
+}
+
+// Alturas ajustadas del modo viewport: fila de métricas más baja sin tocar
+// iconos, textos ni objetivos táctiles.
+@media (min-width: 768px) and (min-height: 640px) and (max-height: 820px) {
+  .metric-card {
+    min-height: 5rem;
+  }
+}

@@ -1,0 +1,121 @@
+<div class="exercise-picker">
+  <div class="exercise-picker__head">
+    @if (mode === 'list') {
+      <h2 class="exercise-picker__title">Agregar ejercicio</h2>
+    } @else {
+      <span class="exercise-picker__head-spacer" aria-hidden="true"></span>
+    }
+    <button
+      #closeButton
+      type="button"
+      class="exercise-picker__close"
+      aria-label="Cerrar panel"
+      title="Cerrar"
+      (click)="cancelled.emit()"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M6 6l12 12M18 6 6 18" />
+      </svg>
+    </button>
+  </div>
+
+  @if (mode === 'list' && pinnedMuscle) {
+    <app-muscle-summary
+      [muscle]="pinnedMuscle"
+      [showClear]="nameValue.length > 0"
+      (change)="openMuscles()"
+      (clear)="clearName()"
+    />
+
+    <div class="exercise-picker__filters">
+      <app-input
+        class="exercise-picker__search"
+        label="Buscar ejercicio"
+        name="catalogName"
+        icon="search"
+        placeholder="Ej. Press de banca"
+        [value]="nameValue"
+        (valueChange)="onName($event)"
+      />
+    </div>
+
+    <div class="exercise-picker__results">
+      @if (loading) {
+        <app-spinner label="Cargando ejercicios…" />
+      } @else if (error) {
+        <div class="exercise-picker__actions">
+          <app-button variant="secondary" (click)="retry()">Reintentar</app-button>
+        </div>
+      } @else if (items.length === 0) {
+        <div class="exercise-picker__empty">
+          <p>No encontramos ejercicios con esos filtros.</p>
+          @if (hasNameFilter) {
+            <app-button variant="secondary" (click)="clearName()">Limpiar búsqueda</app-button>
+          }
+          <app-button variant="secondary" (click)="openMuscles()">Cambiar músculo</app-button>
+        </div>
+      } @else {
+        <ul
+          class="exercise-picker__list"
+          aria-label="Resultados del catálogo de ejercicios"
+          appScrollableRegion
+        >
+          @for (exercise of items; track exercise.id) {
+            <li>
+              <button
+                type="button"
+                class="exercise-picker__item"
+                (click)="selected.emit(exercise)"
+              >
+                <span class="exercise-picker__name">{{ exercise.name }}</span>
+                <span class="exercise-picker__meta">
+                  {{ exercise.primaryMuscleName }} · {{ equipmentLabel(exercise) }}
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+
+        @if (loadingMore) {
+          <app-spinner label="Cargando más ejercicios…" />
+        }
+
+        @if (page < totalPages) {
+          <div class="exercise-picker__actions">
+            <app-button variant="secondary" [loading]="loadingMore" (click)="loadMore()">
+              Cargar más
+            </app-button>
+          </div>
+        }
+      }
+    </div>
+  } @else {
+    <app-muscle-select
+      [muscles]="muscles"
+      [loading]="musclesLoading"
+      [error]="musclesError"
+      [pinnedId]="changing ? null : pinnedMuscleId"
+      [previewId]="previewMuscleId"
+      [frontZones]="frontZones"
+      [backZones]="backZones"
+      [mascotView]="mascotView"
+      [canFlip]="canFlip"
+      [showMap]="showMap"
+      (select)="onSelectMuscle($event)"
+      (preview)="onPreview($event)"
+      (flip)="onFlip()"
+      (retry)="retryMuscles()"
+    />
+  }
+</div>

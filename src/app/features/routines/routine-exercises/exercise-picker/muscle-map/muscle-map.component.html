@@ -1,0 +1,145 @@
+<div class="muscle-map">
+  <figure class="muscle-map__figure" aria-label="Mapa de músculos">
+    <div class="muscle-map__stage">
+      <img
+        class="muscle-map__image muscle-map__image--front"
+        [class.muscle-map__image--active]="view === 'front'"
+        src="assets/mascot/mascot-loading-base.png"
+        alt=""
+        aria-hidden="true"
+        width="1024"
+        height="1536"
+        draggable="false"
+      />
+      <img
+        class="muscle-map__image muscle-map__image--back"
+        [class.muscle-map__image--active]="view === 'back'"
+        src="assets/mascot/mascot-muscles-back.png"
+        alt=""
+        aria-hidden="true"
+        width="768"
+        height="1152"
+        draggable="false"
+      />
+
+      @if (glowUrl; as glowSrc) {
+        <img
+          class="muscle-map__glow"
+          [src]="glowSrc"
+          alt=""
+          aria-hidden="true"
+          [attr.width]="glowWidth"
+          [attr.height]="glowHeight"
+          draggable="false"
+        />
+      }
+
+      @for (layer of highlightLayers; track layer.src) {
+        <img
+          class="muscle-map__glow"
+          [src]="layer.src"
+          alt=""
+          aria-hidden="true"
+          [attr.width]="layer.width"
+          [attr.height]="layer.height"
+          draggable="false"
+        />
+      }
+
+      <svg
+        class="muscle-map__overlay"
+        [attr.viewBox]="activeViewBox"
+        preserveAspectRatio="none"
+        role="group"
+        aria-label="Zonas de músculo"
+        focusable="false"
+      >
+        @for (zone of activeZones; track zone.zoneId) {
+          <g
+            class="muscle-map__zone"
+            [class.muscle-map__zone--preview]="previewMuscleId === zone.muscleId"
+            [class.muscle-map__zone--pinned]="pinnedMuscleId === zone.muscleId"
+            [class.muscle-map__zone--focused]="focusedZoneId === zone.zoneId"
+            [class.muscle-map__zone--has-glow]="hasGlow(zone)"
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="zone.muscleName"
+            [attr.aria-pressed]="pinnedMuscleId === zone.muscleId"
+            [attr.aria-describedby]="focusedZoneId === zone.zoneId && tooltip ? tooltipId : null"
+            (mouseenter)="enterZone(zone, $event)"
+            (mousemove)="moveZone($event)"
+            (mouseleave)="leaveZone()"
+            (focus)="focusZone(zone, $event)"
+            (blur)="blurZone()"
+            (keydown)="onZoneKeydown($event, zone)"
+            (click)="onZoneClick(zone, $event)"
+          >
+            @for (shape of zone.shapes; track $index) {
+              <ellipse
+                [attr.cx]="shape.cx"
+                [attr.cy]="shape.cy"
+                [attr.rx]="shape.rx"
+                [attr.ry]="shape.ry"
+                [attr.transform]="
+                  shape.rotate
+                    ? 'rotate(' + shape.rotate + ' ' + shape.cx + ' ' + shape.cy + ')'
+                    : null
+                "
+                vector-effect="non-scaling-stroke"
+              />
+            }
+          </g>
+        }
+      </svg>
+    </div>
+  </figure>
+
+  @if (tooltip; as tip) {
+    <div
+      class="muscle-map__tooltip"
+      [class.muscle-map__tooltip--below]="tip.below"
+      [id]="tooltipId"
+      role="tooltip"
+      [style.left.px]="tip.left"
+      [style.top.px]="tip.top"
+    >
+      <span class="muscle-map__tooltip-name">{{ tip.text }}</span>
+      @if (tip.touch) {
+        <span class="muscle-map__tooltip-hint">Toca de nuevo para elegir</span>
+      }
+    </div>
+  }
+
+  @if (canFlip) {
+    <div class="muscle-map__controls">
+      <app-button
+        variant="secondary"
+        [iconOnly]="true"
+        [circular]="true"
+        [ariaLabel]="flipLabel"
+        [tooltip]="flipLabel"
+        (click)="onFlip()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M20 11a8 8 0 0 0-14.9-4" />
+          <path d="M4 4v4h4" />
+          <path d="M4 13a8 8 0 0 0 14.9 4" />
+          <path d="M20 20v-4h-4" />
+        </svg>
+      </app-button>
+    </div>
+  }
+
+  <p class="visually-hidden" role="status" aria-live="polite">{{ viewStatus }}</p>
+</div>

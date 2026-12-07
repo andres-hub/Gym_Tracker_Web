@@ -1,0 +1,207 @@
+// Mascota decorativa de la sesión — ANG-015.
+// Solo poses runtime existentes y CSS; sin assets ni dependencias nuevas.
+
+:host {
+  display: block;
+}
+
+.mascot-animation {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.mascot-animation__stage {
+  position: relative;
+  // AV2: tamaño configurable; la sesión lo amplía con `--mascot-size`.
+  width: var(--mascot-size, 8.5rem);
+  height: var(--mascot-size, 8.5rem);
+  flex: 0 0 auto;
+}
+
+.mascot-animation__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+// 1. idle — respiración sutil.
+.mascot-animation[data-state='idle'] .mascot-animation__layer--base {
+  animation: mascot-breathe 4s ease-in-out infinite;
+}
+
+// 2. greeting — brazos cruzados → pulgar arriba.
+.mascot-animation[data-state='greeting'] .mascot-animation__layer--base {
+  animation: mascot-greeting-base 3.6s ease-in-out infinite;
+}
+
+.mascot-animation[data-state='greeting'] .mascot-animation__layer--overlay {
+  animation: mascot-crossfade 3.6s ease-in-out infinite;
+}
+
+// 3. transformation — pulso de energía + crossfade a pulgar arriba.
+.mascot-animation[data-state='transformation'] .mascot-animation__layer--base {
+  animation: mascot-energy 1.6s ease-in-out infinite;
+}
+
+.mascot-animation[data-state='transformation'] .mascot-animation__layer--overlay {
+  animation: mascot-crossfade 2.4s ease-in-out infinite;
+}
+
+// 4. celebration — rebote con pulgar arriba.
+.mascot-animation[data-state='celebration'] .mascot-animation__stage {
+  animation: mascot-celebrate 1.1s ease-in-out infinite;
+}
+
+// 5. workout — sentadilla aproximada (no hay fotogramas reales).
+.mascot-animation[data-state='workout'] .mascot-animation__layer--base {
+  animation: mascot-squat 1.3s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.mascot-animation__spark {
+  position: absolute;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-brand-primary);
+  box-shadow: 0 0 0.5rem var(--color-brand-primary);
+  opacity: 0;
+  pointer-events: none;
+  animation: mascot-spark 1.1s ease-out infinite;
+}
+
+.mascot-animation__spark--1 {
+  top: 8%;
+  left: 12%;
+}
+
+.mascot-animation__spark--2 {
+  top: 18%;
+  right: 8%;
+  animation-delay: 180ms;
+}
+
+.mascot-animation__spark--3 {
+  bottom: 22%;
+  left: 4%;
+  animation-delay: 360ms;
+}
+
+.mascot-animation__spark--4 {
+  bottom: 10%;
+  right: 16%;
+  animation-delay: 540ms;
+}
+
+@keyframes mascot-breathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.985) translateY(2px);
+  }
+}
+
+@keyframes mascot-greeting-base {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45%,
+  75% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes mascot-crossfade {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  50%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes mascot-energy {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 var(--color-brand-primary));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 0.6rem var(--color-brand-primary));
+    transform: scale(1.03);
+  }
+}
+
+@keyframes mascot-celebrate {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-0.4rem) scale(1.04);
+  }
+  60% {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+@keyframes mascot-squat {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  45% {
+    transform: translateY(0.35rem) scaleY(0.94);
+  }
+}
+
+@keyframes mascot-spark {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) translateY(0.25rem);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.5) translateY(-0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-animation__layer,
+  .mascot-animation__stage,
+  .mascot-animation__spark {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .mascot-animation__spark {
+    display: none;
+  }
+
+  .mascot-animation[data-state='greeting'] .mascot-animation__layer--base {
+    opacity: 1;
+  }
+
+  .mascot-animation__layer--overlay {
+    opacity: 0;
+  }
+}

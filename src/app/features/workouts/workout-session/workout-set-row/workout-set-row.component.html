@@ -1,0 +1,152 @@
+@if (deletable && !deleting && (open || swiping)) {
+  <div class="workout-session__set-delete-layer">
+    <button
+      type="button"
+      class="workout-session__set-delete"
+      [attr.aria-label]="'Eliminar serie ' + row.setNumber + ' de ' + slide.name"
+      (focus)="reveal.emit()"
+      (click)="remove.emit($event)"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M3 6h18" />
+        <path d="M8 6V4h8v2" />
+        <path d="M6 6l1 14h10l1-14" />
+        <path d="M10 11v5M14 11v5" />
+      </svg>
+      <span>Eliminar</span>
+    </button>
+  </div>
+}
+
+<div
+  class="workout-session__set"
+  [class.workout-session__set--completed]="row.status === 'completed'"
+  [class.workout-session__set--error]="row.status === 'error'"
+  [class.workout-session__set--dragging]="swiping"
+  [style.transform]="'translateX(' + offset + 'px)'"
+  [attr.title]="checkDisabledTitle || null"
+  (pointerdown)="pointerDown.emit($event)"
+  (pointermove)="pointerMove.emit($event)"
+  (pointerup)="pointerUp.emit($event)"
+  (pointercancel)="pointerCancel.emit()"
+  (lostpointercapture)="pointerCancel.emit()"
+>
+  <span class="workout-session__set-label">
+    <span class="workout-session__set-main">
+      <span class="workout-session__set-number">Serie {{ row.setNumber }}</span>
+      <span class="workout-session__set-meta">
+        @if (timeLabel) {
+          <span class="workout-session__set-time">{{ timeLabel }}</span>
+        }
+        @if (slide.restTimeSeconds > 0) {
+          <span class="workout-session__set-rest">· Descanso {{ slide.restTimeSeconds }} s</span>
+        }
+      </span>
+    </span>
+    @if (lastSet) {
+      <span class="workout-session__set-last">
+        <span class="workout-session__set-last-label">Última</span>
+        <span class="workout-session__set-last-value">{{ lastSetHint }}</span>
+      </span>
+    }
+  </span>
+  <label class="visually-hidden" [attr.for]="inputId('reps')">
+    Repeticiones de la serie {{ row.setNumber }} de {{ slide.name }}
+  </label>
+  <input
+    class="workout-session__set-input"
+    type="number"
+    inputmode="numeric"
+    min="1"
+    step="1"
+    [id]="inputId('reps')"
+    [value]="row.repetitions"
+    [disabled]="inputsDisabled || deleting"
+    [attr.aria-invalid]="row.errorMessage ? 'true' : null"
+    (input)="pendingInput.emit({ field: 'repetitions', event: $event })"
+    (change)="completedChange.emit({ field: 'repetitions', event: $event })"
+    (keydown.enter)="fieldEnter.emit({ field: 'repetitions', event: $event })"
+  />
+  <label class="visually-hidden" [attr.for]="inputId('kg')">
+    Peso en kilogramos de la serie {{ row.setNumber }} de {{ slide.name }}
+  </label>
+  <span class="workout-session__set-unit">
+    <input
+      class="workout-session__set-input"
+      type="number"
+      inputmode="decimal"
+      min="0"
+      step="2.5"
+      [id]="inputId('kg')"
+      [value]="row.weight"
+      [disabled]="inputsDisabled || deleting"
+      [attr.aria-invalid]="row.errorMessage ? 'true' : null"
+      (input)="pendingInput.emit({ field: 'weight', event: $event })"
+      (change)="completedChange.emit({ field: 'weight', event: $event })"
+      (keydown.enter)="fieldEnter.emit({ field: 'weight', event: $event })"
+    />
+    <span class="workout-session__set-unit-label" aria-hidden="true">kg</span>
+  </span>
+  <button
+    type="button"
+    class="workout-session__check"
+    role="checkbox"
+    [attr.aria-checked]="row.status === 'completed'"
+    [attr.aria-busy]="row.status === 'saving' || deleting ? 'true' : null"
+    [attr.aria-disabled]="checkIsDisabled ? 'true' : null"
+    [disabled]="checkIsDisabled"
+    [attr.title]="checkDisabledTitle || null"
+    [attr.aria-label]="setLabel"
+    (click)="onCheckClick()"
+  >
+    @if (row.status === 'saving' || deleting) {
+      <span class="workout-session__check-spinner" aria-hidden="true"></span>
+    } @else if (row.status === 'completed') {
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="m5 12 5 5L20 7" />
+      </svg>
+    } @else if (row.status === 'error') {
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.25"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M12 7v6" />
+        <path d="M12 17h.01" />
+      </svg>
+    }
+  </button>
+  <span class="visually-hidden">{{ setStatusText }}</span>
+  @if (row.errorMessage) {
+    <p class="workout-session__set-error" role="alert">{{ row.errorMessage }}</p>
+  }
+</div>

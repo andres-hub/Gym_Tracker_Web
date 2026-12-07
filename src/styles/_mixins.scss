@@ -1,0 +1,94 @@
+// _mixins.scss — Mixins de breakpoints (docs/design/design-system.md §6, D-05)
+// y de estados de componente (§7 / D-10). Sin dependencias externas.
+
+// Breakpoints aprobados (D-05): xs base 0–479 px, sm 480, md 768, lg 1024, xl 1280.
+$breakpoint-sm: 480px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 1024px;
+$breakpoint-xl: 1280px;
+
+// Rango base: móviles estrictos (0–479 px).
+@mixin xs {
+  @media (max-width: #{$breakpoint-sm - 1px}) {
+    @content;
+  }
+}
+
+// ≥ 480 px — móvil apaisado / phablet.
+@mixin sm {
+  @media (min-width: $breakpoint-sm) {
+    @content;
+  }
+}
+
+// ≥ 768 px — tablet.
+@mixin md {
+  @media (min-width: $breakpoint-md) {
+    @content;
+  }
+}
+
+// ≥ 1024 px — escritorio.
+@mixin lg {
+  @media (min-width: $breakpoint-lg) {
+    @content;
+  }
+}
+
+// ≥ 1280 px — composición completa.
+@mixin xl {
+  @media (min-width: $breakpoint-xl) {
+    @content;
+  }
+}
+
+// Modo viewport de ANG-024 (D1/D6): escritorio/tablet con altura suficiente.
+// Por debajo de 768 px de ancho o de 640 px de alto se conserva el flujo
+// natural y el scroll de documento (modo móvil/emergencia).
+@mixin md-viewport {
+  @media (min-width: $breakpoint-md) and (min-height: 640px) {
+    @content;
+  }
+}
+
+// ---------- Estados de componente (D-10: hover / focus / transiciones) ----------
+
+// Transición base de estados interactivos.
+@mixin transition-base($properties: (background-color, border-color, color, box-shadow)) {
+  transition: $properties var(--duration-fast) var(--easing-standard);
+}
+
+// Anillo de foco visible (§4.5: 2 px de --color-border-focus con offset de 2 px).
+@mixin focus-ring {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+// Estados hover/focus/active/disabled de un control interactivo (botones, enlaces).
+@mixin interactive-states {
+  @include transition-base;
+
+  &:hover:not(:disabled):not([aria-disabled='true']) {
+    background-color: var(--color-brand-primary-hover);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+// Respeta `prefers-reduced-motion` (§8).
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    animation: none;
+
+    @content;
+  }
+}

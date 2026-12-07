@@ -1,0 +1,168 @@
+@use '../../../../../styles/mixins' as ds;
+
+// Catálogo inline de ejercicios — ANG-011 / ANG-026 / ANG-033 / ANG-036.
+// La vista principal es buscador + resultados; la selección de músculo vive en
+// `app-muscle-select` y su barra en `app-muscle-controls`.
+
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.exercise-picker {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  gap: var(--space-4);
+}
+
+.exercise-picker__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.exercise-picker__title {
+  margin: 0;
+  font-size: var(--font-size-h3);
+}
+
+.exercise-picker__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--color-bg-surface-muted);
+    color: var(--color-text-primary);
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+}
+
+.exercise-picker__filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.exercise-picker__search {
+  display: block;
+  min-width: 0;
+}
+
+.exercise-picker__results {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+}
+
+// Fallback de altura corta: un único scroll en el picker, con la lista en flujo
+// natural (misma garantía que ANG-033/ANG-036 P-08).
+@media (min-width: 768px) and (max-height: 700px) {
+  .exercise-picker {
+    overflow-y: auto;
+  }
+
+  .exercise-picker__results,
+  .exercise-picker__list {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+}
+
+.exercise-picker__list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+  margin: 0;
+  // 2 px para que el anillo de foco no se recorte con `contain: paint`.
+  padding: 2px;
+  overflow-y: auto;
+  list-style: none;
+  scroll-padding-block: var(--space-1);
+
+  // ANG-033 (D1(a)) — excepción local y documentada: SOLO esta lista oculta la
+  // barra. Se conservan overflow-y, rueda, tacto, teclado, foco y tabindex.
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+
+  &::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: -2px;
+  }
+}
+
+.exercise-picker__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-brand-primary);
+    background-color: var(--color-bg-surface-muted);
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+}
+
+.exercise-picker__name {
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.exercise-picker__meta {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+}
+
+.exercise-picker__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+
+  p {
+    margin: 0;
+  }
+}
+
+.exercise-picker__actions {
+  display: flex;
+  justify-content: flex-start;
+}

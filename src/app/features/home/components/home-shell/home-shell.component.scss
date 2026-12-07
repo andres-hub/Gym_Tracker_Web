@@ -1,0 +1,366 @@
+@use '../../../../../styles/mixins' as ds;
+
+// Chrome visual del Home — ANG-007 (D1).
+// Móvil: topbar + barra inferior. Escritorio: sidebar + topbar.
+// ANG-024 (D1/D6): variables de chrome compartidas y modo viewport sin scroll
+// de documento. El modo móvil/emergencia conserva el flujo natural.
+
+:host {
+  display: block;
+  --app-topbar-height: 4rem;
+  --app-content-padding-block: var(--space-4);
+  --app-content-padding-inline: var(--space-4);
+  --app-banner-reserve: 0rem;
+}
+
+@include ds.md {
+  :host {
+    --app-content-padding-inline: var(--space-6);
+  }
+}
+
+.home-shell {
+  display: flex;
+  min-height: 100vh;
+  color: var(--color-text-primary);
+  // Deja ver la capa de ambiente del `body` (halos de marca fijos).
+  background-color: transparent;
+}
+
+.home-shell__sidebar {
+  display: none;
+}
+
+.home-shell__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding-bottom: 4.75rem;
+}
+
+.home-shell__logo-link {
+  display: block;
+  width: 100%;
+}
+
+.home-shell__logo {
+  width: 100%;
+  max-width: 10rem;
+  height: auto;
+}
+
+.home-shell__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-6);
+}
+
+.home-shell__nav-item,
+.home-shell__bottom-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard),
+    transform var(--duration-fast) var(--easing-standard);
+}
+
+.home-shell__nav-item {
+  position: relative;
+  padding: var(--space-3) var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.home-shell__nav-item svg,
+.home-shell__bottom-item svg {
+  flex: 0 0 auto;
+  width: 1.375rem;
+  height: 1.375rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-shell__nav-item:hover:not(.home-shell__nav-item--disabled),
+.home-shell__bottom-item:hover:not(.home-shell__bottom-item--disabled) {
+  color: var(--color-text-primary);
+  background-color: var(--color-brand-primary-soft);
+}
+
+.home-shell__nav-item:focus-visible,
+.home-shell__bottom-item:focus-visible {
+  @include ds.focus-ring;
+}
+
+.home-shell__nav-item--active,
+.home-shell__nav-item--active:hover {
+  color: var(--color-text-on-accent);
+  background: var(--gradient-brand);
+  box-shadow: var(--shadow-glow);
+}
+
+.home-shell__nav-item--disabled,
+.home-shell__bottom-item--disabled {
+  cursor: default;
+  opacity: 0.42;
+}
+
+.home-shell__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-default);
+}
+
+.home-shell__topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--app-topbar-height);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-bg-glass);
+  backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+// ANG-030 (P-02): la franja contextual mantiene 64 px porque el contenido mide
+// 44 px (volver) y el padding vertical baja a 8 px (44 + 16 = 60 < 64). Con el
+// padding de 12 px la franja crecería a 68 px y ANG-028 perdería 4 px.
+.home-shell__topbar--contextual {
+  padding-block: var(--space-2);
+}
+
+.home-shell__context {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.home-shell__context-heading {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.home-shell__back {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  color: var(--color-text-primary);
+  font: inherit;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  text-decoration: none;
+
+  &:hover {
+    background-color: var(--color-bg-surface-muted);
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+}
+
+.home-shell__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  overflow-wrap: break-word;
+
+  // Foco programático (`tabindex="-1"`) sin anillo: no es una parada de Tab.
+  &:focus {
+    outline: none;
+  }
+}
+
+.home-shell__subtitle {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Acción contextual (D7): el botón compartido ya mide 44 px y usa la variante
+// primaria del Design System. El host no se comprime junto al título.
+.home-shell__action {
+  flex: 0 0 auto;
+}
+
+@include ds.xs {
+  .home-shell__title {
+    // 15 px en <480: garantiza dos líneas legibles a 320 px sin truncar.
+    font-size: var(--font-size-body);
+  }
+}
+
+.home-shell__icon-button,
+.home-shell__logout {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto; // no se comprimen junto al título contextual
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+}
+
+.home-shell__icon-button,
+.home-shell__logout {
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+}
+
+.home-shell__logout {
+  padding: 0;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--color-bg-surface-muted);
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+}
+
+.home-shell__icon-button svg,
+.home-shell__logout svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+.home-shell__content {
+  flex: 1;
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: var(--app-content-padding-block)
+    var(--app-content-padding-inline);
+}
+
+.home-shell__bottom-nav {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding: var(--space-2) var(--space-1)
+    calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+  background-color: var(--color-bg-glass);
+  backdrop-filter: blur(16px) saturate(140%);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.home-shell__bottom-item {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-sm);
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.home-shell__bottom-item--active {
+  color: var(--color-brand-primary);
+}
+
+@include ds.md {
+  .home-shell__sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex: 0 0 14rem;
+    flex-direction: column;
+    width: 14rem;
+    height: 100vh;
+    padding: var(--space-6) var(--space-4);
+    background: var(--gradient-sidebar);
+    border-right: 1px solid var(--color-border-subtle);
+  }
+
+  .home-shell__body {
+    padding-bottom: 0;
+  }
+
+  .home-shell__topbar {
+    padding-inline: var(--space-6);
+  }
+
+  .home-shell__bottom-nav {
+    display: none;
+  }
+}
+
+// Modo viewport (ANG-024, D1): el shell mide el alto visible real y la cadena
+// flex deja que cada ruta acote su propia región. Sin `overflow: hidden`: si
+// una pantalla excede, el documento desplaza (válvula D6) en lugar de recortar.
+@include ds.md-viewport {
+  .home-shell {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .home-shell__sidebar {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .home-shell__body {
+    min-height: 0;
+  }
+
+  .home-shell__content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+}

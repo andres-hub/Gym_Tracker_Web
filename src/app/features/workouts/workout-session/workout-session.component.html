@@ -1,0 +1,260 @@
+<section class="workout-session" [attr.aria-busy]="loading ? 'true' : null">
+  <div
+    class="workout-session__scroll"
+    role="region"
+    aria-label="Contenido de la sesión"
+    appScrollableRegion
+  >
+    @if (showSession) {
+    <div
+      class="workout-session__progress"
+      role="group"
+      aria-label="Progreso por ejercicio"
+    >
+      @for (item of exerciseProgress; track item.id) {
+        <span
+          class="workout-session__segment"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="item.percent"
+          [attr.aria-label]="item.name + ': ' + item.completed + ' de ' + item.total + ' series'"
+        >
+          <span
+            class="workout-session__segment-fill"
+            [style.width.%]="item.percent"
+          ></span>
+        </span>
+      }
+    </div>
+  }
+
+  @if (finishError.length > 0) {
+    <p class="workout-session__finish-error" role="alert">{{ finishError }}</p>
+  }
+
+  @if (workoutNotFound) {
+    <div class="workout-session__notice" role="alert">
+      <p class="workout-session__notice-text">
+        El entrenamiento ya no está disponible. Vuelve a tus rutinas para continuar.
+      </p>
+      <app-button variant="secondary" routerLink="/routines">Volver a rutinas</app-button>
+    </div>
+  }
+
+  @if (loading) {
+    <app-spinner label="Cargando ejercicios…" />
+  } @else if (navigationError !== null) {
+    <app-error-state
+      title="No pudimos abrir el entrenamiento"
+      [message]="navigationErrorMessage"
+      [showRetry]="false"
+    />
+    <div class="workout-session__actions">
+      @if (canFinishWorkout) {
+        <app-button (click)="openFinishModal()">Finalizar entrenamiento</app-button>
+      }
+      <app-button variant="secondary" routerLink="/routines">Volver a rutinas</app-button>
+    </div>
+  } @else if (loadError) {
+    <app-error-state
+      title="No pudimos cargar los ejercicios"
+      message="Revisa la conexión e inténtalo de nuevo."
+      (retry)="loadExercises()"
+    />
+    <div class="workout-session__actions">
+      <app-button [disabled]="!canFinish" (click)="openFinishModal()">
+        Finalizar entrenamiento
+      </app-button>
+    </div>
+  } @else if (showEmpty) {
+    <app-empty-state
+      title="Esta rutina no tiene ejercicios"
+      message="No se pueden registrar series en esta sesión. Finaliza el entrenamiento para liberar la sesión activa."
+      imageSrc=""
+    >
+      <div class="workout-session__actions">
+        <app-button [disabled]="!canFinish" (click)="openFinishModal()">
+          Finalizar entrenamiento
+        </app-button>
+        <app-button variant="secondary" routerLink="/routines">Volver a rutinas</app-button>
+      </div>
+    </app-empty-state>
+  } @else if (showSession) {
+    <div
+      class="workout-session__carousel"
+      role="group"
+      aria-label="Ejercicios del entrenamiento"
+      (pointerdown)="onCarouselPointerDown($event)"
+      (pointermove)="onCarouselPointerMove($event)"
+      (pointerup)="onCarouselPointerUp($event)"
+      (pointercancel)="onCarouselPointerCancel()"
+      (lostpointercapture)="onCarouselPointerCancel()"
+    >
+      <div
+        class="workout-session__track"
+        [class.workout-session__track--dragging]="dragging"
+        [style.transform]="carouselTransform"
+      >
+        @for (slide of exercises; track slide.routineExerciseId; let index = $index) {
+          <article
+            class="workout-session__slide"
+            [class.workout-session__slide--active]="index === activeIndex"
+            [class.workout-session__slide--entering]="index === activeIndex && slideTransitionTick > 0"
+            [class.workout-session__slide--entering-back]="index === activeIndex && slideEnterDirection === 'backward'"
+            [attr.aria-hidden]="index === activeIndex ? null : 'true'"
+            [attr.inert]="index === activeIndex ? null : ''"
+            [attr.data-exercise-id]="slide.exerciseId"
+          >
+            <div class="workout-session__slide-content">
+              <app-workout-exercise-animation
+                class="workout-session__slide-animation"
+                [exerciseId]="slide.exerciseId"
+                [slideKey]="slide.routineExerciseId"
+                [active]="index === activeIndex"
+              />
+              <app-card>
+              <header class="workout-session__exercise-head">
+                <h2 class="workout-session__exercise-name">{{ slide.name }}</h2>
+                <p class="workout-session__exercise-meta">
+                  {{ slide.sets.length }} series × {{ slide.repetitions }} reps ·
+                  {{ slide.weight | number: '1.0-2' : 'es-CO' }} kg
+                  @if (slide.restTimeSeconds > 0) {
+                    <span class="workout-session__exercise-rest">
+                      · {{ slide.restTimeSeconds }} s descanso
+                    </span>
+                  }
+                </p>
+                @if (slide.continuesNumbering) {
+                  <p class="workout-session__note">
+                    Continúa la numeración de este ejercicio para no duplicar series.
+                  </p>
+                }
+              </header>
+
+              @if (slide.sets.length === 0) {
+                <p class="workout-session__no-sets">Este ejercicio no tiene series configuradas.</p>
+              } @else {
+                <ul class="workout-session__sets">
+                  @for (row of slide.sets; track row.setNumber) {
+                    <li
+                      appWorkoutSetRow
+                      class="workout-session__set-shell"
+                      [attr.data-set-key]="rowKey(slide, row)"
+                      [class.workout-session__set-shell--open]="isSetOpen(slide, row)"
+                      [slide]="slide"
+                      [row]="row"
+                      [offset]="setSurfaceOffset(slide, row)"
+                      [open]="isSetOpen(slide, row)"
+                      [swiping]="isSetSwiping(slide, row)"
+                      [checkDisabled]="isSetDisabled(slide, row)"
+                      [checkDisabledTitle]="setCheckTitle(slide, row)"
+                      [timeLabel]="setTimeLabel(slide, row)"
+                      [inputsDisabled]="areSetInputsDisabled(row)"
+                      [deletable]="canDeleteSet(row)"
+                      [deleting]="isDeletingSet(slide, row)"
+                      [lastSet]="lastSetFor(slide, row)"
+                      (toggle)="toggleSet(slide, row)"
+                      (remove)="removeSet(slide, row, $event)"
+                      (reveal)="revealSet(slide, row)"
+                      (pointerDown)="onSetPointerDown(slide, row, $event)"
+                      (pointerMove)="onSetPointerMove(slide, row, $event)"
+                      (pointerUp)="onSetPointerUp(slide, row, $event)"
+                      (pointerCancel)="onSetPointerCancel()"
+                      (pendingInput)="onPendingSetInput(row, $event.field, $event.event)"
+                      (completedChange)="onCompletedSetChange(slide, row, $event.field, $event.event)"
+                      (fieldEnter)="onSetFieldEnter(slide, row, $event.field, $event.event)"
+                    ></li>
+                  }
+                </ul>
+              }
+
+              <div class="workout-session__add-set">
+                <app-button
+                  variant="secondary"
+                  [disabled]="!canAddSet"
+                  (click)="addSet(slide)"
+                >
+                  + Agregar repetición
+                </app-button>
+              </div>
+            </app-card>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+
+    <p class="visually-hidden" role="status" aria-live="polite">
+      {{ announcement }}
+    </p>
+  }
+  </div>
+
+  @if (showSession) {
+    <app-workout-timer
+      [phase]="phase"
+      [prepLabel]="prepLabel"
+      [elapsedLabel]="elapsedLabel"
+      [restLabel]="restLabel"
+      [currentSetNumber]="currentSetNumber"
+      [restFinishedMessage]="restFinishedMessage"
+      [actionsDisabled]="savingSetKey !== null || deletingSetKey !== null || finishing"
+      (adjustPrep)="adjustPrep($event)"
+      (skipPrep)="skipPrep()"
+      (adjustRest)="adjustRest($event)"
+      (skipRest)="skipRest()"
+    />
+  }
+
+  @if (finishModalOpen) {
+    <app-modal
+      [open]="true"
+      role="alertdialog"
+      title="Finalizar entrenamiento"
+      [ariaDescribedBy]="finishDescriptionId"
+      (closed)="onFinishModalClosed()"
+    >
+      <div [id]="finishDescriptionId">
+        <p class="workout-session__finish-summary">{{ finishSummary }}</p>
+        @if (totalSets === 0) {
+          <p class="workout-session__finish-ok">No hay series previstas en esta sesión.</p>
+        } @else if (pendingSets > 0) {
+          <p class="workout-session__finish-warning">
+            Las series sin marcar no se guardarán. Puedes finalizar de todas formas.
+          </p>
+        } @else {
+          <p class="workout-session__finish-ok">Todas las series previstas están registradas.</p>
+        }
+        <p class="workout-session__finish-question">¿Finalizar de todas formas?</p>
+        <p class="workout-session__finish-discard-hint">
+          Descartar elimina el entrenamiento y todas sus series; no quedará en
+          el historial. Esta acción no se puede deshacer.
+        </p>
+        @if (finishError.length > 0) {
+          <p class="workout-session__finish-error" role="alert">{{ finishError }}</p>
+        }
+      </div>
+      <div appModalFooter class="workout-session__modal-actions">
+        <app-button
+          variant="danger"
+          [disabled]="finishing || discarding || savingSetKey !== null || deletingSetKey !== null"
+          [loading]="discarding"
+          (click)="discardWorkout()"
+        >
+          Descartar
+        </app-button>
+        <app-button variant="secondary" [disabled]="finishing || discarding" (click)="closeFinishModal()">
+          Cancelar
+        </app-button>
+        <app-button
+          [loading]="finishing"
+          [disabled]="discarding || savingSetKey !== null"
+          (click)="confirmFinish()"
+        >
+          Finalizar
+        </app-button>
+      </div>
+    </app-modal>
+  }
+</section>

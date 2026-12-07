@@ -1,0 +1,160 @@
+@use '../../../../../styles/mixins' as ds;
+
+// Tarjeta de ejercicio con swipe — ANG-011.
+// Mismo patrón que las tarjetas de rutina de ANG-009.
+
+:host {
+  display: block;
+}
+
+.routine-exercise-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-surface-muted);
+  isolation: isolate;
+}
+
+.routine-exercise-card__actions {
+  position: absolute;
+  inset-block: 1px;
+  display: flex;
+  width: 5.5rem;
+  visibility: hidden;
+  z-index: 0;
+}
+
+.routine-exercise-card--open .routine-exercise-card__actions,
+.routine-exercise-card:has(.routine-exercise-card__surface--dragging) .routine-exercise-card__actions {
+  visibility: visible;
+}
+
+.routine-exercise-card__actions--edit {
+  inset-inline-start: 1px;
+  justify-content: flex-start;
+}
+
+.routine-exercise-card__actions--delete {
+  inset-inline-end: 1px;
+  justify-content: flex-end;
+}
+
+.routine-exercise-card__action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 5.5rem;
+  height: 100%;
+  padding: var(--space-2);
+  border: 0;
+  color: var(--color-text-on-accent);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.routine-exercise-card__action--edit {
+  background-color: var(--color-brand-primary);
+}
+
+.routine-exercise-card__action--delete {
+  background-color: var(--color-state-error);
+}
+
+.routine-exercise-card__surface {
+  position: relative;
+  display: block;
+  z-index: 1;
+  // Valor por defecto; el template lo sobrescribe con `none` cuando la tarjeta
+  // es reordenable (D5.2). El scroll general se hace desde la cabecera, los
+  // huecos de la lista (`gap`) y el borde de la lista, que conservan su
+  // `touch-action` natural.
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+  transition: transform 220ms ease;
+  background-color: var(--color-bg-surface);
+  border-radius: var(--radius-md);
+
+  @include ds.reduced-motion;
+}
+
+:host ::ng-deep .app-card {
+  background: var(--gradient-card);
+}
+
+.routine-exercise-card__surface--dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.routine-exercise-card__surface--reordering {
+  cursor: grabbing;
+  transition: none;
+}
+
+// La tarjeta original se atenúa mientras el gesto está activo; el preview
+// flotante (clon en `document.body`) es el que se ve bajo el puntero. Las capas
+// de acciones ocultas no deben asomar por los bordes de la tarjeta atenuada.
+:host(.routine-exercise-card--reordering) {
+  opacity: 0.45;
+}
+
+:host(.routine-exercise-card--reordering) .routine-exercise-card__actions {
+  opacity: 0;
+}
+
+:host(.routine-exercise-card--reordering) .routine-exercise-card__surface {
+  cursor: grabbing;
+  transition: none;
+}
+
+// Clon visual que sigue al puntero. Por debajo del overlay del modal (1000).
+.routine-exercise-card__drag-preview {
+  position: fixed;
+  z-index: 900;
+  margin: 0;
+  pointer-events: none;
+  transform: rotate(-1.5deg);
+  box-shadow: var(--shadow-lg);
+  opacity: 0.96;
+  cursor: grabbing;
+  transition: none;
+  will-change: left, top;
+
+  @include ds.reduced-motion {
+    transform: none;
+  }
+}
+
+.routine-exercise-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.routine-exercise-card__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-h2);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.routine-exercise-card__config {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body);
+}
+
+.routine-exercise-card__rest {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}

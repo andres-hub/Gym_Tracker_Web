@@ -1,0 +1,96 @@
+<article
+  class="workout-history-card-shell"
+  [class.workout-history-card-shell--open]="openAction !== null"
+>
+  <div class="workout-history-card__action" aria-hidden="true">
+    <button
+      type="button"
+      class="workout-history-card__action-button"
+      tabindex="-1"
+      (click)="requestDetails($event)"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        focusable="false"
+        aria-hidden="true"
+      >
+        <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+        <circle cx="12" cy="12" r="2.75" />
+      </svg>
+      <span>Detalles</span>
+    </button>
+  </div>
+
+  <app-card
+    class="workout-history-card__surface"
+    [class.workout-history-card__surface--dragging]="dragging"
+    [style.transform]="'translateX(' + offset + 'px)'"
+    (pointerdown)="onPointerDown($event)"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="onPointerUp($event)"
+    (pointercancel)="onPointerCancel()"
+    (lostpointercapture)="onPointerCancel()"
+    (click)="onSurfaceClick($event)"
+  >
+    <article
+      class="workout-history-card"
+      [class.workout-history-card--active]="isActive"
+      [attr.aria-labelledby]="titleId"
+      [attr.aria-describedby]="descriptionId"
+      tabindex="-1"
+    >
+      <div class="workout-history-card__body">
+        <p class="workout-history-card__date">
+          <span class="visually-hidden">Inicio: </span>
+          <time [attr.datetime]="workout.startedAt">{{ startedAtLabel }}</time>
+        </p>
+
+        <h2
+          class="workout-history-card__title"
+          [id]="titleId"
+          [title]="workout.routineName"
+        >
+          {{ workout.routineName }}
+        </h2>
+
+        @if (durationLabel.length > 0) {
+          <p class="workout-history-card__meta" [id]="metaId">
+            <span class="visually-hidden">Duración: </span>{{ durationLabel }}
+          </p>
+        }
+
+        @if (canContinue) {
+          <div class="workout-history-card__actions">
+            <app-button variant="secondary" (click)="requestContinue($event)">
+              Continuar<span class="visually-hidden">
+                el entrenamiento {{ workout.routineName }}</span
+              >
+            </app-button>
+          </div>
+        }
+      </div>
+
+      <div class="workout-history-card__side">
+        <app-routine-mascot
+          class="workout-history-card__mascot"
+          [muscles]="muscles"
+        />
+        <span
+          class="workout-history-card__status"
+          [class.workout-history-card__status--active]="isActive"
+          [class.workout-history-card__status--finished]="!isActive"
+        >
+          <span class="workout-history-card__dot" aria-hidden="true"></span>
+          {{ statusLabel }}
+        </span>
+      </div>
+    </article>
+  </app-card>
+</article>

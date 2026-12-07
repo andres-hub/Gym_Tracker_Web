@@ -1,0 +1,449 @@
+{
+    "version":  1,
+    "updated":  "2026-11-30",
+    "exercises":  {
+                      "barbell-squat":  {
+                                            "slug":  "barbell-squat",
+                                            "name":  "Sentadilla con barra",
+                                            "tier":  "A",
+                                            "group":  "legs",
+                                            "view":  "front",
+                                            "muscles":  [
+                                                            "quads",
+                                                            "abs"
+                                                        ],
+                                            "frames":  4,
+                                            "fps":  1.4,
+                                            "loop":  true,
+                                            "sheet":  "sheet.png",
+                                            "poster":  "poster.png",
+                                            "cell":  [
+                                                         512,
+                                                         768
+                                                     ],
+                                            "hash":  "0a337cbe",
+                                            "bytes":  934817
+                                        },
+                      "incline-bench-press":  {
+                                              "slug":  "incline-bench-press",
+                                              "name":  "Press inclinado",
+                                              "tier":  "A",
+                                              "group":  "chest",
+                                              "view":  "front",
+                                              "muscles":  [
+                                                              "shoulders,chest,triceps"
+                                                          ],
+                                              "frames":  4,
+                                              "fps":  1.6,
+                                              "loop":  true,
+                                              "sheet":  "sheet.png",
+                                              "poster":  "poster.png",
+                                              "cell":  [
+                                                           379,
+                                                           577
+                                                       ],
+                                              "hash":  "11882c8c",
+                                              "bytes":  935390
+                                          },
+                      "incline-bench-lateral-raise":  {
+                                                          "slug":  "incline-bench-lateral-raise",
+                                                          "name":  "Elevaciones laterales con banco inclinado",
+                                                          "tier":  "A",
+                                                          "group":  "shoulders",
+                                                          "view":  "front",
+                                                          "muscles":  [
+                                                                          "side-delts",
+                                                                          "rear-delts"
+                                                                      ],
+                                                          "frames":  2,
+                                                          "fps":  1.6,
+                                                          "loop":  true,
+                                                          "sheet":  "sheet.png",
+                                                          "poster":  "poster.png",
+                                                          "cell":  [
+                                                                       688,
+                                                                       626
+                                                                   ],
+                                                          "hash":  "d4d56eb1",
+                                                          "bytes":  1136064
+                                                      },
+                      "reverse-grip-ez-bar-curl":  {
+                                                        "slug":  "reverse-grip-ez-bar-curl",
+                                                        "name":  "Curl con barra Z de pie con agarre invertido",
+                                                        "tier":  "A",
+                                                        "group":  "arms",
+                                                        "view":  "front",
+                                                        "muscles":  [
+                                                                        "antebrazo",
+                                                                        "biceps"
+                                                                    ],
+                                                        "frames":  2,
+                                                        "fps":  1.6,
+                                                        "loop":  true,
+                                                        "sheet":  "sheet.png",
+                                                        "poster":  "poster.png",
+                                                        "cell":  [
+                                                                     688,
+                                                                     750
+                                                                 ],
+                                                        "hash":  "d3877626",
+                                                        "bytes":  1114657
+                                                    },
+                      "standing-calf-raise":  {
+                                                  "slug":  "standing-calf-raise",
+                                                  "name":  "Pantorrilla de pie",
+                                                  "tier":  "A",
+                                                  "group":  "legs",
+                                                  "view":  "back",
+                                                  "muscles":  [
+                                                                  "calves"
+                                                              ],
+                                                  "frames":  2,
+                                                  "fps":  1.4,
+                                                  "loop":  true,
+                                                  "sheet":  "sheet.png",
+                                                  "poster":  "poster.png",
+                                                  "cell":  [
+                                                               512,
+                                                               768
+                                                           ],
+                                                  "hash":  "e8a6e079",
+                                                  "bytes":  528971
+                                              },
+                      "deadlift":  {
+                                       "slug":  "deadlift",
+                                       "name":  "Peso muerto",
+                                       "tier":  "A",
+                                       "group":  "back",
+                                       "view":  "side",
+                                       "muscles":  [
+                                                       "back",
+                                                       "glutes",
+                                                       "hamstrings"
+                                                   ],
+                                       "frames":  4,
+                                       "fps":  1.7,
+                                       "loop":  true,
+                                       "sheet":  "sheet.png",
+                                       "poster":  "poster.png",
+                                       "cell":  [
+                                                    512,
+                                                    768
+                                                ],
+                                       "hash":  "5b448aff",
+                                       "bytes":  698669
+                                   },
+                      "hip-thrust":  {
+                                         "slug":  "hip-thrust",
+                                         "name":  "Hip Thrust",
+                                         "tier":  "A",
+                                         "group":  "legs",
+                                         "view":  "side",
+                                         "muscles":  [
+                                                         "glutes",
+                                                         "hamstrings"
+                                                     ],
+                                         "frames":  2,
+                                         "fps":  1.4,
+                                         "loop":  true,
+                                         "sheet":  "sheet.png",
+                                         "poster":  "poster.png",
+                                         "cell":  [
+                                                      1293,
+                                                      545
+                                                  ],
+                                         "hash":  "6ba6c957",
+                                         "bytes":  1262608
+                                     },
+                      "lateral-raise":  {
+                                            "slug":  "lateral-raise",
+                                            "name":  "Elevaciones laterales",
+                                            "tier":  "A",
+                                            "group":  "shoulders",
+                                            "view":  "front",
+                                            "muscles":  [
+                                                            "lateral-deltoid"
+                                                        ],
+                                            "frames":  2,
+                                            "fps":  1.4,
+                                            "loop":  true,
+                                            "sheet":  "sheet.png",
+                                            "poster":  "poster.png",
+                                            "cell":  [
+                                                         600,
+                                                         896
+                                                     ],
+                                            "hash":  "10de7fba",
+                                            "bytes":  981826
+                                        },
+                      "flat-bench-press":  {
+                                          "slug":  "flat-bench-press",
+                                          "name":  "Press plano",
+                                          "tier":  "A",
+                                          "group":  "chest",
+                                          "view":  "side",
+                                          "muscles":  [
+                                                          "chest",
+                                                          "front-deltoid",
+                                                          "triceps"
+                                                      ],
+                                          "frames":  2,
+                                          "fps":  1.4,
+                                          "loop":  true,
+                                          "sheet":  "sheet.png",
+                                          "poster":  "poster.png",
+                                          "cell":  [
+                                                       688,
+                                                       768
+                                                   ],
+                                          "hash":  "e0f2a09b",
+                                          "bytes":  780895
+                                      },
+                      "feet-elevated-push-up":  {
+                                                    "slug":  "feet-elevated-push-up",
+                                                    "name":  "Flexiones piernas elevadas",
+                                                    "tier":  "A",
+                                                    "group":  "chest",
+                                                    "view":  "side",
+                                                    "muscles":  [
+                                                                    "chest",
+                                                                    "front-deltoid",
+                                                                    "triceps"
+                                                                ],
+                                                    "frames":  2,
+                                                    "fps":  1.4,
+                                                    "loop":  true,
+                                                    "sheet":  "sheet.png",
+                                                    "poster":  "poster.png",
+                                                    "cell":  [
+                                                                 1260,
+                                                                 424
+                                                             ],
+                                                    "hash":  "69d4414d",
+                                                    "bytes":  720037
+                                                },
+                      "ez-bar-curl":  {
+                                          "slug":  "ez-bar-curl",
+                                          "name":  "Curl de bíceps barra Z",
+                                          "tier":  "A",
+                                          "group":  "arms",
+                                          "view":  "front",
+                                          "muscles":  [
+                                                          "biceps",
+                                                          "forearms"
+                                                      ],
+                                          "frames":  2,
+                                          "fps":  1.6,
+                                          "loop":  true,
+                                          "sheet":  "sheet.png",
+                                          "poster":  "poster.png",
+                                          "cell":  [
+                                                       512,
+                                                       768
+                                                   ],
+                                          "hash":  "f651c9df",
+                                          "bytes":  536578
+                                      },
+                      "ez-bar-preacher-curl":  {
+                                                   "slug":  "ez-bar-preacher-curl",
+                                                   "name":  "Curl predicador barra Z",
+                                                   "tier":  "A",
+                                                   "group":  "arms",
+                                                   "view":  "side",
+                                                   "muscles":  [
+                                                                   "biceps",
+                                                                   "forearms"
+                                                               ],
+                                                   "frames":  2,
+                                                   "fps":  1.6,
+                                                   "loop":  true,
+                                                   "sheet":  "sheet.png",
+                                                   "poster":  "poster.png",
+                                                   "cell":  [
+                                                                512,
+                                                                768
+                                                            ],
+                                                   "hash":  "0077a018",
+                                                   "bytes":  807790
+                                               },
+                      "barbell-bent-over-row":  {
+                                                    "slug":  "barbell-bent-over-row",
+                                                    "name":  "Remo inclinado con barra",
+                                                    "tier":  "A",
+                                                    "group":  "back",
+                                                    "view":  "side",
+                                                    "muscles":  [
+                                                                    "back",
+                                                                    "biceps",
+                                                                    "rear-deltoid"
+                                                                ],
+                                                    "frames":  2,
+                                                    "fps":  1.6,
+                                                    "loop":  true,
+                                                    "sheet":  "sheet.png",
+                                                    "poster":  "poster.png",
+                                                    "cell":  [
+                                                                 512,
+                                                                 768
+                                                             ],
+                                                    "hash":  "2ca85f91",
+                                                    "bytes":  454219
+                                                },
+                      "inverted-row":  {
+                                           "slug":  "inverted-row",
+                                           "name":  "Remo invertido",
+                                           "tier":  "A",
+                                           "group":  "back",
+                                           "view":  "side",
+                                           "muscles":  [
+                                                           "back",
+                                                           "biceps",
+                                                           "rear-deltoid"
+                                                       ],
+                                           "frames":  2,
+                                           "fps":  1.4,
+                                           "loop":  true,
+                                           "sheet":  "sheet.png",
+                                           "poster":  "poster.png",
+                                           "cell":  [
+                                                        688,
+                                                        768
+                                                    ],
+                                           "hash":  "f45c980b",
+                                           "bytes":  954006
+                                       },
+                      "dumbbell-pullover":  {
+                                                "slug":  "dumbbell-pullover",
+                                                "name":  "Pull over",
+                                                "tier":  "A",
+                                                "group":  "back",
+                                                "view":  "side",
+                                                "muscles":  [
+                                                                "back",
+                                                                "chest",
+                                                                "triceps"
+                                                            ],
+                                                "frames":  2,
+                                                "fps":  1.4,
+                                                "loop":  true,
+                                                "sheet":  "sheet.png",
+                                                "poster":  "poster.png",
+                                                "cell":  [
+                                                             688,
+                                                             768
+                                                         ],
+                                                "hash":  "0b0564e4",
+                                                "bytes":  505974
+                                            },
+                      "ez-bar-french-press":  {
+                                                  "slug":  "ez-bar-french-press",
+                                                  "name":  "Press francés barra Z en banco",
+                                                  "tier":  "A",
+                                                  "group":  "arms",
+                                                  "view":  "side",
+                                                  "muscles":  [
+                                                                  "triceps"
+                                                              ],
+                                                  "frames":  2,
+                                                  "fps":  1.4,
+                                                  "loop":  true,
+                                                  "sheet":  "sheet.png",
+                                                  "poster":  "poster.png",
+                                                  "cell":  [
+                                                               688,
+                                                               768
+                                                           ],
+                                                  "hash":  "d554fc13",
+                                                  "bytes":  836218
+                                              },
+                      "triceps-kickback":  {
+                                               "slug":  "triceps-kickback",
+                                               "name":  "Patada tríceps",
+                                               "tier":  "A",
+                                               "group":  "arms",
+                                               "view":  "side",
+                                               "muscles":  [
+                                                               "triceps"
+                                                           ],
+                                               "frames":  2,
+                                               "fps":  1.4,
+                                               "loop":  true,
+                                               "sheet":  "sheet.png",
+                                               "poster":  "poster.png",
+                                               "cell":  [
+                                                            720,
+                                                            768
+                                                        ],
+                                               "hash":  "d9b8bf32",
+                                               "bytes":  907945
+                                           },
+                      "bulgarian-split-squat":  {
+                                                    "slug":  "bulgarian-split-squat",
+                                                    "name":  "Sentadilla búlgara",
+                                                    "tier":  "A",
+                                                    "group":  "legs",
+                                                    "view":  "side",
+                                                    "muscles":  [
+                                                                    "quads",
+                                                                    "glutes",
+                                                                    "hamstrings"
+                                                                ],
+                                                    "frames":  2,
+                                                    "fps":  1.4,
+                                                    "loop":  true,
+                                                    "sheet":  "sheet.png",
+                                                    "poster":  "poster.png",
+                                                    "cell":  [
+                                                                 690,
+                                                                 680
+                                                             ],
+                                                    "hash":  "5061fbfe",
+                                                    "bytes":  661571
+                                                },
+                      "military-press":  {
+                                             "slug":  "military-press",
+                                             "name":  "Press militar",
+                                             "tier":  "A",
+                                             "group":  "shoulders",
+                                             "view":  "front",
+                                             "muscles":  [
+                                                             "hombro-anterior",
+                                                             "triceps"
+                                                         ],
+                                             "frames":  2,
+                                             "fps":  1.6,
+                                             "loop":  true,
+                                             "sheet":  "sheet.png",
+                                             "poster":  "poster.png",
+                                             "cell":  [
+                                                          512,
+                                                          768
+                                                      ],
+                                             "hash":  "8436ac94",
+                                             "bytes":  465855
+                                         },
+                      "upright-row":  {
+                                          "slug":  "upright-row",
+                                          "name":  "Remo vertical",
+                                          "tier":  "A",
+                                          "group":  "shoulders",
+                                          "view":  "front",
+                                          "muscles":  [
+                                                          "side-delts",
+                                                          "traps",
+                                                          "biceps"
+                                                      ],
+                                          "frames":  2,
+                                          "fps":  1.6,
+                                          "loop":  true,
+                                          "sheet":  "sheet.png",
+                                          "poster":  "poster.png",
+                                          "cell":  [
+                                                       688,
+                                                       750
+                                                   ],
+                                          "hash":  "0859238d",
+                                          "bytes":  1180213
+                                      }
+                  }
+}

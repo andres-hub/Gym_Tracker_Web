@@ -1,0 +1,21 @@
+<figure class="routine-mascot" aria-hidden="true">
+  <img
+    class="routine-mascot__base"
+    [src]="base.src"
+    [attr.width]="base.width"
+    [attr.height]="base.height"
+    alt=""
+    draggable="false"
+  />
+
+  @for (url of glowUrls; track url) {
+    <img
+      class="routine-mascot__glow"
+      [src]="url"
+      [attr.width]="base.width"
+      [attr.height]="base.height"
+      alt=""
+      draggable="false"
+    />
+  }
+</figure>

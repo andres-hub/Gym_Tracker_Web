@@ -1,0 +1,109 @@
+// Mascota decorativa de dos poses — ANG-020 (login) y ANG-021 (registro).
+// Dos poses superpuestas y una línea de tiempo CSS de una sola ejecución.
+// Valores de respaldo de login: retardo 1,54 s (22 % de 7 s) + fundido 0,91 s
+// (13 % de 7 s), ease-in-out; registro los sustituye con longhands inline
+// (0,84 s + 0,72 s). Solo se anima `opacity`; `plus-lighter`, `isolation` y
+// `filter` son estáticos.
+
+@use '../../../../styles/mixins' as ds;
+
+:host {
+  display: block;
+}
+
+.mascot-arms-crossed {
+  --mascot-cross-delay: 1.54s;
+  --mascot-cross-duration: 0.91s;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  // Grupo de mezcla propio: `plus-lighter` no alcanza el panel ni los bullets.
+  isolation: isolate;
+}
+
+.mascot-arms-crossed__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mascot-arms-crossed__layer--down {
+  opacity: 1;
+}
+
+.mascot-arms-crossed__layer--crossed {
+  opacity: 0;
+  // D5: composición por suma en ambos temas. El consumidor puede pedir mezcla
+  // normal con `--mascot-up-blend: normal` (por ejemplo, para conservar el
+  // aspecto exacto de una pose final ya existente).
+  mix-blend-mode: var(--mascot-up-blend, plus-lighter);
+}
+
+// Una sola iteración con `fill-mode: both`: mantiene la pose inicial durante el
+// retardo y la final al terminar.
+.mascot-arms-crossed--ready .mascot-arms-crossed__layer--down {
+  animation: mascot-cross-down var(--mascot-cross-duration) ease-in-out
+    var(--mascot-cross-delay) 1 both;
+}
+
+.mascot-arms-crossed--ready .mascot-arms-crossed__layer--crossed {
+  animation: mascot-cross-crossed var(--mascot-cross-duration) ease-in-out
+    var(--mascot-cross-delay) 1 both;
+}
+
+// `animationend`: estado superior permanente y sin animación en curso.
+.mascot-arms-crossed--settled .mascot-arms-crossed__layer--down {
+  animation: none;
+  opacity: 0;
+}
+
+.mascot-arms-crossed--settled .mascot-arms-crossed__layer--crossed {
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes mascot-cross-down {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes mascot-cross-crossed {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+// El alineado actual es centrado en móvil y apoyado abajo en ≥768 px.
+@include ds.md {
+  .mascot-arms-crossed__layer {
+    object-position: center bottom;
+  }
+}
+
+// D4: sin animación y pose superior estática (cruzada en login, pulgar arriba
+// en registro). El navegador reevalúa la media query sin remontar el componente.
+@media (prefers-reduced-motion: reduce) {
+  .mascot-arms-crossed__layer {
+    animation: none !important;
+  }
+
+  .mascot-arms-crossed__layer--down {
+    opacity: 0;
+  }
+
+  .mascot-arms-crossed__layer--crossed {
+    opacity: 1;
+  }
+}

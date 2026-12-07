@@ -1,0 +1,256 @@
+@use '../../../../styles/mixins' as ds;
+
+// Paso 2 de creación de rutinas — ANG-011.
+// Listado y formularios; el panel de agregar/editar se muestra centrado.
+
+:host {
+  display: block;
+}
+
+.routine-exercises {
+  // ANG-032 (D1(a)): reserva inferior de la lista; los FAB (en su propia hoja)
+  // declaran su geometría sobre este mismo host.
+  --list-end-reserve: calc(8rem + env(safe-area-inset-bottom, 0px));
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 70rem;
+  margin-inline: auto;
+}
+
+// ANG-030 (P-02) / ANG-031 (D1(b)): barra de contenido bajo la franja con el
+// subtítulo y el stepper centrado. No es una cabecera de página: no contiene
+// `h1` ni duplica el volver de la franja global, y ya no tiene botón de cierre.
+.routine-exercises__toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.routine-exercises__subtitle {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.routine-exercises__stepper {
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+// 768–1023: la base flex apila subtítulo y stepper; no se necesita grid.
+// ≥1024: una sola fila — subtítulo | stepper centrado | pista vacía.
+// La tercera pista equilibra el centrado del stepper; no contiene un control.
+@include ds.lg {
+  .routine-exercises__toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: 'subtitle stepper .';
+    align-items: center;
+  }
+
+  .routine-exercises__subtitle {
+    grid-area: subtitle;
+  }
+
+  .routine-exercises__stepper {
+    grid-area: stepper;
+  }
+}
+
+// `.routine-exercises__frequency` hereda el color secundario del subtítulo.
+
+.routine-exercises__mode {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
+  margin-inline-end: var(--space-2);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: color-mix(in srgb, var(--color-brand-primary) 12%, var(--color-bg-surface));
+  color: var(--color-brand-primary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+}
+
+.routine-exercises__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.routine-exercises__main {
+  min-width: 0;
+  // ANG-032 (D1(a)) — excepción local y documentada a ANG-024/ANG-027: esta
+  // lista oculta la barra, pero conserva `overflow-y: auto` (global), la rueda,
+  // el tacto, el teclado, el foco y el `tabindex` condicional. Ninguna otra
+  // región [appScrollableRegion] se ve afectada; `styles.scss` no se toca.
+  scrollbar-width: none; // Firefox y Chromium 121+
+  // La barra oculta mide 0: `stable` solo dejaría una franja muerta de 15 px.
+  scrollbar-gutter: auto;
+  // El foco de teclado no debe dejar un control tapado por los dos FAB.
+  scroll-padding-block-end: var(--list-end-reserve);
+
+  &::-webkit-scrollbar {
+    width: 0; // Chromium/WebKit y Safari
+    height: 0;
+  }
+}
+
+.routine-exercises__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  text-align: center;
+}
+
+.routine-exercises__empty-title {
+  font-size: var(--font-size-h3);
+}
+
+.routine-exercises__empty-message {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.routine-exercises__list-head {
+  margin-bottom: var(--space-3);
+}
+
+.routine-exercises__list-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-semibold);
+}
+
+.routine-exercises__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-bg-surface-muted);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+}
+
+.routine-exercises__list {
+  display: flex;
+  flex-direction: column;
+  // D5.2: las tarjetas reordenables usan `touch-action: none`, así que el scroll
+  // táctil se hace desde la cabecera, estos huecos o el espacio de la pista. Un
+  // hueco de 12 px queda dentro del ajuste táctil del navegador y el gesto se
+  // atribuye a la tarjeta; 24 px permiten iniciar el scroll en el hueco.
+  gap: var(--space-6);
+  margin: 0;
+  // Reserva inferior para que la última tarjeta se pueda desplazar por encima
+  // de los dos FAB sin quedar tapada (ANG-032/CA8).
+  padding: 0 0 var(--list-end-reserve);
+  list-style: none;
+}
+
+.routine-exercises__reorder-hint {
+  margin: calc(var(--space-2) * -1) 0 var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.routine-exercises__announcement {
+  min-height: 1.25rem;
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.routine-exercises__order-error {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-state-error);
+  border-radius: var(--radius-md);
+  background-color: var(--color-state-error-bg);
+}
+
+.routine-exercises__order-error-text {
+  font-size: var(--font-size-small);
+}
+
+.routine-exercises__order-error-hint {
+  color: var(--color-state-error-text);
+  font-size: var(--font-size-caption);
+}
+
+.routine-exercises__order-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.routine-exercises__item {
+  min-width: 0;
+}
+
+// ANG-033 (D2(a)): el panel ocupa todo el ancho del layout (sin 40 rem ni
+// centrado) y, en modo viewport, el alto restante bajo la toolbar. En móvil
+// `flex: 1 1 auto` es inerte porque el layout no tiene alto acotado: el panel
+// crece con su contenido y el documento desplaza.
+.routine-exercises__panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-surface);
+}
+
+// ANG-033 (P-04): con la barra inferior fija el body reserva 4.75rem sin
+// safe-area; el panel añade la safe-area para que el último resultado o las
+// acciones no queden bajo la barra.
+@media (max-width: 767.98px) {
+  .routine-exercises__panel {
+    padding-block-end: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.routine-exercises__modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+@include ds.md {
+  .routine-exercises {
+    --list-end-reserve: 9rem;
+  }
+}
+
+// ANG-024 (D1/T-ANG024-09): el host debe ser columna para acotar la lista.
+// ANG-033 (P-01): el layout reafirma localmente la cadena flex de ANG-024 para
+// que el panel herede el alto restante bajo la toolbar/stepper.
+@include ds.md-viewport {
+  :host {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .routine-exercises__layout {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}

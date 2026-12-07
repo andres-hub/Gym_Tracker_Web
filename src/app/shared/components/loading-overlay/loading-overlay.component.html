@@ -1,0 +1,41 @@
+<div
+  class="loading-overlay"
+  role="status"
+  aria-live="polite"
+  aria-atomic="true"
+  [attr.aria-busy]="visible() ? 'true' : null"
+  [attr.aria-hidden]="visible() ? null : 'true'"
+>
+  <div class="loading-overlay__scene" aria-hidden="true">
+    <img
+      class="loading-overlay__layer loading-overlay__layer--base"
+      src="/assets/mascot/mascot-loading-base.png"
+      alt=""
+      aria-hidden="true"
+      width="1024"
+      height="1536"
+      loading="eager"
+      decoding="async"
+      fetchpriority="low"
+      draggable="false"
+    />
+    <img
+      class="loading-overlay__layer loading-overlay__layer--glow"
+      src="/assets/mascot/mascot-loading-glow.png"
+      alt=""
+      aria-hidden="true"
+      width="1024"
+      height="1536"
+      loading="eager"
+      decoding="async"
+      fetchpriority="low"
+      draggable="false"
+    />
+  </div>
+
+  <div class="loading-overlay__bar" aria-hidden="true">
+    <span class="loading-overlay__bar-segment"></span>
+  </div>
+
+  <p class="loading-overlay__label">Cargando</p>
+</div>

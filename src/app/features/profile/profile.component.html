@@ -1,0 +1,133 @@
+<section class="profile" tabindex="-1">
+  <app-settings-preferences />
+
+  <section
+    class="profile__section"
+    role="region"
+    aria-labelledby="profile-heading"
+    appScrollableRegion
+    [attr.aria-busy]="
+      phase === 'loading' || busy ? 'true' : null
+    "
+  >
+    <h2 id="profile-heading" class="profile__section-title">Perfil</h2>
+
+    @if (phase === 'loading') {
+      <app-card>
+        <app-spinner label="Cargando tu perfil…" />
+      </app-card>
+    } @else if (phase === 'notFound') {
+      <app-card>
+        <app-error-state
+          [title]="loadErrorMessage"
+          [showRetry]="false"
+          imageSrc=""
+        />
+        <a class="profile__home-link" routerLink="/home">Ir al inicio</a>
+      </app-card>
+    } @else if (phase === 'errorInitial') {
+      <app-card>
+        <app-error-state
+          title="No pudimos cargar tu perfil"
+          [message]="loadErrorMessage"
+          imageSrc=""
+          (retry)="load()"
+        />
+      </app-card>
+    } @else {
+      <app-card>
+        <form
+          class="profile__form"
+          novalidate
+          [attr.aria-busy]="saving ? 'true' : null"
+          (submit)="onSubmit($event)"
+        >
+          <app-profile-avatar [initials]="initials" />
+
+          <app-input
+            #nameField
+            label="Nombre"
+            name="name"
+            autocomplete="name"
+            [value]="form.name"
+            [maxlength]="100"
+            [invalid]="fieldErrors.name !== undefined"
+            [errorMessage]="fieldErrors.name ?? ''"
+            (valueChange)="onFieldChange('name', $event)"
+          />
+
+          <app-input
+            #usernameField
+            label="Nombre de usuario"
+            name="username"
+            autocomplete="username"
+            [value]="form.username"
+            [maxlength]="50"
+            [invalid]="fieldErrors.username !== undefined"
+            [errorMessage]="fieldErrors.username ?? ''"
+            (valueChange)="onFieldChange('username', $event)"
+          />
+
+          <app-input
+            #emailField
+            label="Correo electrónico"
+            name="email"
+            type="email"
+            autocomplete="email"
+            [value]="form.email"
+            [invalid]="fieldErrors.email !== undefined"
+            [errorMessage]="fieldErrors.email ?? ''"
+            (valueChange)="onFieldChange('email', $event)"
+          />
+
+          @if (formError.length > 0) {
+            <p
+              #formErrorBlock
+              class="profile__form-error"
+              role="alert"
+              tabindex="-1"
+            >
+              {{ formError }}
+            </p>
+          }
+
+          @if (saved) {
+            <p #saveSuccess class="profile__success" tabindex="-1">
+              Perfil guardado.
+            </p>
+          }
+
+          @if (emailNotice.length > 0) {
+            <p class="profile__notice">{{ emailNotice }}</p>
+          }
+
+          @if (refreshFailed) {
+            <div class="profile__refresh">
+              <p class="profile__notice">
+                El perfil se guardó, pero no pudimos recargar los datos.
+              </p>
+              <app-button variant="secondary" (click)="retryRefresh()">
+                Reintentar
+              </app-button>
+            </div>
+          }
+
+          <div class="profile__actions">
+            <app-button
+              type="submit"
+              variant="primary"
+              [disabled]="!canSave"
+              [loading]="saving"
+            >
+              Guardar
+            </app-button>
+          </div>
+        </form>
+      </app-card>
+    }
+  </section>
+
+  <p class="visually-hidden" role="status" aria-live="polite">
+    {{ announcement }}
+  </p>
+</section>

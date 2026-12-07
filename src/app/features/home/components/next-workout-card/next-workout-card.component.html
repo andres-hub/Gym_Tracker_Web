@@ -1,0 +1,58 @@
+@if (showFab) {
+  <button
+    type="button"
+    class="next-workout__fab"
+    [attr.aria-label]="fabLabel"
+    [attr.title]="fabLabel"
+    [disabled]="starting || (hasActiveWorkout && !activeWorkout?.routineId)"
+    (click)="fabAction()"
+  >
+    @if (starting) {
+      <span class="next-workout__fab-spinner" aria-hidden="true"></span>
+    } @else if (hasActiveWorkout) {
+      <svg
+        viewBox="0 0 24 24"
+        width="22"
+        height="22"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M5 12h14" />
+        <path d="m13 6 6 6-6 6" />
+      </svg>
+    } @else {
+      <svg
+        viewBox="0 0 24 24"
+        width="24"
+        height="24"
+        fill="currentColor"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M8 5.14v13.72L19 12 8 5.14Z" />
+      </svg>
+    }
+
+    <span class="next-workout__fab-copy">
+      <span class="next-workout__fab-kicker">
+        {{ hasActiveWorkout ? 'Entrenamiento en curso' : 'Siguiente entrenamiento' }}
+      </span>
+      <span class="next-workout__fab-name">
+        {{
+          hasActiveWorkout
+            ? (activeWorkout?.routineName || 'Entrenamiento')
+            : routine?.name
+        }}
+      </span>
+    </span>
+  </button>
+
+  @if (startError.length > 0) {
+    <p class="next-workout__fab-error" role="alert">{{ startError }}</p>
+  }
+}

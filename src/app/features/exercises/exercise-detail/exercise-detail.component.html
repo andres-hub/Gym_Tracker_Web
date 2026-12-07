@@ -1,0 +1,88 @@
+<section class="exercise-detail">
+  <a class="exercise-detail__back" routerLink="/exercises" (click)="$event.preventDefault(); goBack()">
+    ← Volver al listado
+  </a>
+
+  @if (loading) {
+    <app-spinner label="Cargando ejercicio…" />
+  } @else if (error || !exercise) {
+    <app-empty-state
+      title="No encontramos este ejercicio"
+      message="Puede que ya no esté disponible. Vuelve al listado para ver el catálogo."
+    >
+      <app-button variant="secondary" routerLink="/exercises">Volver al listado</app-button>
+    </app-empty-state>
+  } @else {
+    <header class="exercise-detail__header">
+      <div class="exercise-detail__titles">
+        <h1 class="exercise-detail__title">{{ exercise.name }}</h1>
+        <p class="exercise-detail__meta">
+          {{ exercise.primaryMuscleName }} · {{ difficultyLabel }}
+        </p>
+      </div>
+    </header>
+
+    <div class="exercise-detail__body">
+      <div class="exercise-detail__media">
+        @if (hasAnimation) {
+          <app-exercise-demo [slug]="exercise.slug" [maxWidth]="exercise.slug === 'feet-elevated-push-up' ? '520px' : '400px'" />
+        } @else if (animationReady) {
+          <img
+            class="exercise-detail__poster"
+            [src]="fallbackPoster"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+          />
+        }
+      </div>
+
+      <div class="exercise-detail__info">
+        <p class="exercise-detail__description">{{ exercise.description }}</p>
+
+        <section class="exercise-detail__block">
+          <h2 class="exercise-detail__block-title">Músculos</h2>
+          <p class="exercise-detail__line">
+            <span class="exercise-detail__tag">{{ exercise.primaryMuscleName }}</span>
+            @for (muscle of secondaryMuscles; track muscle) {
+              <span class="exercise-detail__tag exercise-detail__tag--secondary">{{ muscle }}</span>
+            }
+          </p>
+        </section>
+
+        <section class="exercise-detail__block">
+          <h2 class="exercise-detail__block-title">Equipamiento</h2>
+          @if (exercise.equipments.length === 0) {
+            <p class="exercise-detail__line">Peso corporal</p>
+          } @else {
+            <ul class="exercise-detail__equipment">
+              @for (item of exercise.equipments; track item.equipmentId) {
+                <li class="exercise-detail__equipment-item">
+                  <span>{{ item.name }}</span>
+                  @if (item.isOptional) {
+                    <span class="exercise-detail__badge">Opcional</span>
+                  }
+                  @if (item.note) {
+                    <span class="exercise-detail__note">{{ item.note }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        @if (videoUrl) {
+          <a
+            class="exercise-detail__video"
+            [href]="videoUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ver vídeo del ejercicio
+          </a>
+        }
+      </div>
+    </div>
+  }
+</section>

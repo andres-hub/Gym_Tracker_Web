@@ -1,0 +1,194 @@
+@use '../../../../styles/mixins' as ds;
+
+// Creación de rutinas — ANG-008.
+// Página standalone dentro de AppLayout; solo tokens y `color-mix()`.
+
+:host {
+  display: flex;
+  flex-direction: column;
+}
+
+.create-routine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.create-routine__scroll {
+  min-width: 0;
+}
+
+// ANG-030 (P-02): el stepper ocupa una banda propia como primer hijo de la
+// sección, centrado; el volver y el `h1` viven en la franja global.
+.create-routine__stepper {
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+.create-routine__field {
+  display: flex;
+  flex-direction: column;
+}
+
+.create-routine__field--spaced {
+  margin-top: var(--space-5);
+}
+
+.create-routine__counter {
+  align-self: flex-end;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
+}
+
+.create-routine__frequency,
+.create-routine__days {
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.create-routine__legend {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+}
+
+.create-routine__hint {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.create-routine__options {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/*
+ * En tablet y escritorio se recortan los espacios verticales para dar más
+ * margen al formulario dentro de su región desplazable. Las opciones de
+ * programación se mantienen en una sola columna (una por fila) en todas las
+ * anchuras.
+ */
+@include ds.md {
+  .create-routine {
+    gap: var(--space-4);
+  }
+
+  .create-routine__options {
+    gap: var(--space-3);
+  }
+
+  .create-routine__frequency,
+  .create-routine__days {
+    margin-top: var(--space-4);
+  }
+
+  .create-routine__field--spaced {
+    margin-top: var(--space-4);
+  }
+
+  .create-routine__hint {
+    margin-bottom: var(--space-2);
+  }
+}
+
+.create-routine__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--gradient-card);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--easing-standard),
+    background-color var(--duration-fast) var(--easing-standard);
+
+  &:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  &:has(input:focus-visible) {
+    @include ds.focus-ring;
+  }
+}
+
+.create-routine__option--selected {
+  border-color: color-mix(in srgb, var(--color-brand-primary) 60%, transparent);
+  background: color-mix(in srgb, var(--color-brand-primary) 8%, var(--color-bg-surface));
+  box-shadow: inset 3px 0 0 var(--color-brand-primary);
+}
+
+.create-routine__option-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+
+  small {
+    font-size: var(--font-size-small);
+    color: var(--color-text-secondary);
+  }
+}
+
+.create-routine__day-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.create-routine__day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: var(--font-size-body);
+  color: var(--color-text-secondary);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+
+  &:has(input:focus-visible) {
+    @include ds.focus-ring;
+  }
+}
+
+.create-routine__day--selected {
+  color: var(--color-text-on-accent);
+  background: var(--gradient-brand);
+  border-color: transparent;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--color-brand-primary) 28%, transparent);
+}
+
+.create-routine__error {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-small);
+  color: var(--color-state-error-text);
+}
+
+.create-routine__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.create-routine__submit {
+  width: 100%;
+
+  ::ng-deep .app-button {
+    width: 100%;
+  }
+}
+
+@include ds.md {
+  .create-routine {
+    gap: var(--space-4);
+  }
+}

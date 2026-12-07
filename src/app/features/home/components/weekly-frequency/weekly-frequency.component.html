@@ -1,0 +1,52 @@
+<app-card>
+  <div class="weekly">
+    <header class="weekly__header">
+      <div>
+        <h2 class="weekly__title">Frecuencia semanal</h2>
+        <p class="weekly__subtitle">Progreso de entrenamiento</p>
+      </div>
+
+      @if (!loading && !error) {
+        @if (empty) {
+          <p class="weekly__empty">{{ emptyMessage }}</p>
+        } @else {
+          <p class="weekly__summary">
+            <strong>{{ totalSessions }} {{ totalSessions === 1 ? 'sesión' : 'sesiones' }}</strong>
+            @if (delta !== null) {
+              <span class="weekly__delta" [class.weekly__delta--down]="delta < 0">
+                {{ delta > 0 ? '+' : '' }}{{ delta }} vs. semana anterior
+              </span>
+            }
+          </p>
+        }
+      }
+    </header>
+
+    @if (loading) {
+      <app-spinner label="Cargando frecuencia semanal" />
+    } @else if (error) {
+      <p class="weekly__error">No se pudieron cargar los datos.</p>
+      <app-button variant="ghost" (click)="retry.emit()">Reintentar</app-button>
+    } @else {
+      <div
+        class="weekly__chart"
+        role="list"
+        [attr.aria-label]="'Frecuencia semanal: ' + totalSessions + ' sesiones'"
+      >
+        @for (bar of bars; track bar.label) {
+          <div
+            class="weekly__day"
+            role="listitem"
+            [attr.aria-label]="bar.name + ': ' + bar.count + ' sesiones'"
+          >
+            <span class="weekly__count">{{ bar.count }}</span>
+            <span class="weekly__track">
+              <span class="weekly__bar" [class.weekly__bar--filled]="bar.count > 0"></span>
+            </span>
+            <span class="weekly__label">{{ bar.label }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</app-card>

@@ -1,0 +1,187 @@
+@use '../../../../../styles/mixins' as ds;
+
+// Tarjeta de un entrenamiento del historial con swipe — ANG-017/ANG-018.
+// La superficie (fondo, borde, radio y sombra) la aporta `app-card`; el shell
+// solo posiciona la capa oculta «Detalles». El historial sigue sin scroll y la
+// tarjeta no captura la rueda.
+
+:host {
+  display: block;
+}
+
+// Sin fondo, borde, radio ni sombra propios: el aspecto en reposo es el de
+// ANG-017. Tampoco recorta, para no recortar la sombra de `app-card`.
+.workout-history-card-shell {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+}
+
+// Capa revelada por el swipe derecho: 5.5rem (≈ 88 px) a la izquierda. El
+// radio y el recorte viven aquí para que la capa no asome por las esquinas
+// redondeadas de `app-card` cuando la tarjeta está cerrada.
+.workout-history-card__action {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-start: 1px;
+  display: flex;
+  width: 5.5rem;
+  overflow: hidden;
+  visibility: hidden;
+  z-index: 0;
+  border-start-start-radius: var(--radius-md);
+  border-end-start-radius: var(--radius-md);
+  touch-action: pan-y;
+}
+
+.workout-history-card-shell--open .workout-history-card__action,
+.workout-history-card-shell:has(.workout-history-card__surface--dragging)
+  .workout-history-card__action {
+  visibility: visible;
+}
+
+.workout-history-card__action-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 5.5rem;
+  height: 100%;
+  min-height: 44px;
+  padding: var(--space-2);
+  border: 0;
+  background-color: var(--color-brand-primary);
+  color: var(--color-text-on-accent);
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+}
+
+// La superficie visual es la de `app-card`: aquí solo vive el gesto.
+.workout-history-card__surface {
+  position: relative;
+  z-index: 1;
+  touch-action: pan-y;
+  user-select: none;
+  transition: transform 220ms ease;
+
+  @include ds.reduced-motion;
+}
+
+.workout-history-card__surface--dragging {
+  transition: none;
+}
+
+.workout-history-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  column-gap: var(--space-3);
+  width: 100%;
+  min-width: 0;
+}
+
+// Texto a la izquierda (fecha arriba, título al centro, duración abajo) y
+// mascota + estado a la derecha. La mascota ocupa todo el alto disponible.
+.workout-history-card__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.workout-history-card__side {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.workout-history-card__mascot {
+  width: clamp(4.5rem, 22vw, 6.5rem);
+}
+
+:host ::ng-deep .app-card {
+  background: var(--gradient-card);
+  transition: border-color var(--duration-fast) var(--easing-standard);
+}
+
+:host(:hover) ::ng-deep .app-card {
+  border-color: color-mix(in srgb, var(--color-brand-primary) 32%, var(--color-border-default));
+}
+
+// Acento interior de la tarjeta activa: el texto «En curso» sigue siendo el
+// indicador principal; la barra es decorativa.
+.workout-history-card--active {
+  padding-inline-start: var(--space-3);
+  border-inline-start: 3px solid var(--color-state-warning);
+}
+
+.workout-history-card__date {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.workout-history-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.workout-history-card__status--active {
+  background-color: var(--color-state-warning-bg);
+  color: var(--color-state-warning-text);
+}
+
+.workout-history-card__status--finished {
+  background-color: var(--color-state-success-bg);
+  color: var(--color-state-success-text);
+}
+
+.workout-history-card__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: currentColor;
+}
+
+.workout-history-card__title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-h3);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-primary);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.workout-history-card__meta {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+// Pie de ANG-017: solo «Continuar» cuando la tarjeta está activa.
+.workout-history-card__actions {
+  display: flex;
+  margin-top: auto;
+  padding-top: var(--space-1);
+}

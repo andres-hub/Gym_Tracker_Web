@@ -1,0 +1,39 @@
+<div
+  class="mascot-arms-crossed"
+  [class.mascot-arms-crossed--ready]="ready"
+  [class.mascot-arms-crossed--settled]="settled"
+  aria-hidden="true"
+>
+  <!-- Capa A: pose inferior. Primera visible y candidata a LCP. -->
+  <img
+    #down
+    class="mascot-arms-crossed__layer mascot-arms-crossed__layer--down"
+    [src]="downSrc"
+    [style.animation-delay]="delay"
+    [style.animation-duration]="duration"
+    alt=""
+    aria-hidden="true"
+    width="1024"
+    height="1536"
+    decoding="async"
+    loading="eager"
+    fetchpriority="high"
+    draggable="false"
+  />
+  <!-- Capa B: pose superior (cruzada en login, pulgar arriba en registro). -->
+  <img
+    #up
+    class="mascot-arms-crossed__layer mascot-arms-crossed__layer--crossed"
+    [src]="upSrc"
+    [style.animation-delay]="delay"
+    [style.animation-duration]="duration"
+    alt=""
+    aria-hidden="true"
+    width="1024"
+    height="1536"
+    decoding="async"
+    loading="eager"
+    draggable="false"
+    (animationend)="onAnimationEnd($event)"
+  />
+</div>

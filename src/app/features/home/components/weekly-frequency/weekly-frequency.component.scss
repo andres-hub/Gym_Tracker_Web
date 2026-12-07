@@ -1,0 +1,169 @@
+@use '../../../../../styles/mixins' as ds;
+
+:host {
+  display: block;
+}
+
+::ng-deep .app-card {
+  border-radius: var(--radius-lg);
+}
+
+.weekly__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.weekly__title {
+  margin: 0;
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.01em;
+  color: var(--color-text-primary);
+  text-transform: uppercase;
+}
+
+.weekly__subtitle {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+}
+
+.weekly__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-secondary);
+
+  strong {
+    color: var(--color-brand-primary);
+    font-size: var(--font-size-body);
+  }
+}
+
+.weekly__delta {
+  color: var(--color-state-success-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.weekly__delta--down {
+  color: var(--color-state-error-text);
+}
+
+.weekly__error {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+.weekly__empty {
+  margin: 0;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-normal);
+  color: var(--color-brand-primary);
+}
+
+:host-context([data-theme='dark']) .weekly__empty {
+  color: var(--color-brand-accent);
+}
+
+.weekly__chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-items: end;
+}
+
+.weekly__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.weekly__count {
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
+}
+
+.weekly__track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  // D2 (ANG-024): el riel se adapta al alto disponible sin recortar etiquetas.
+  height: clamp(2.5rem, 9vh, 4.5rem);
+  background-color: color-mix(in srgb, var(--color-bg-surface-muted) 65%, transparent);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.weekly__bar {
+  display: block;
+  width: 100%;
+  height: 0;
+  background-color: var(--color-border-default);
+  border-radius: var(--radius-sm);
+  transition: height var(--duration-normal) var(--easing-standard);
+}
+
+.weekly__bar--filled {
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    var(--color-brand-accent),
+    var(--color-brand-primary)
+  );
+  box-shadow: 0 -6px 18px color-mix(in srgb, var(--color-brand-accent) 35%, transparent);
+}
+
+:host-context([data-theme='dark']) .weekly__bar--filled {
+  background: linear-gradient(
+    180deg,
+    var(--color-brand-accent),
+    var(--color-brand-primary)
+  );
+}
+
+.weekly__label {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+@include ds.sm {
+  .weekly__header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .weekly__empty {
+    font-size: var(--font-size-body);
+  }
+}
+
+@include ds.md {
+  .weekly__header {
+    margin-bottom: var(--space-3);
+  }
+}
+
+// D2 (ANG-024): en modo viewport con poca altura el riel se acorta para que el
+// semanal completo quede por encima del banner del entrenamiento activo.
+@media (min-width: 768px) and (min-height: 640px) and (max-height: 820px) {
+  .weekly__header {
+    margin-bottom: var(--space-2);
+  }
+
+  .weekly__track {
+    height: clamp(2.5rem, 5vh, 3.5rem);
+  }
+}

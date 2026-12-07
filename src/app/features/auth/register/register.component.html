@@ -1,0 +1,110 @@
+<section class="register">
+  <app-card>
+    <div class="register__header">
+      <h1 class="register__title">Crear cuenta</h1>
+      <p class="register__subtitle">Únete a Gym Tracker y comienza tu transformación.</p>
+    </div>
+
+    @if (globalErrorMessage.length > 0) {
+      <app-error-state
+        title="No se pudo crear la cuenta"
+        [message]="globalErrorMessage"
+        (retry)="onSubmit()"
+      />
+    }
+
+    <form
+      class="register__form"
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      novalidate
+      [attr.aria-busy]="loading ? 'true' : null"
+    >
+      @for (field of fields; track field.name) {
+        <div class="register__field">
+          <app-input
+            [label]="field.label"
+            [name]="field.name"
+            [type]="inputType(field)"
+            [icon]="field.icon"
+            [placeholder]="field.placeholder"
+            [hint]="field.hint"
+            [autocomplete]="field.autocomplete"
+            [value]="form.controls[field.name].value"
+            [disabled]="loading || registered"
+            [invalid]="showFieldError(field.name)"
+            [errorMessage]="fieldMessage(field.name)"
+            (valueChange)="onFieldChange(field.name, $event)"
+          >
+            @if (field.withToggle) {
+              <button
+                appInputAction
+                type="button"
+                class="register__password-toggle"
+                [attr.aria-pressed]="isPasswordVisible(field.name)"
+                [attr.aria-label]="passwordToggleLabel(field.name)"
+                [title]="passwordToggleLabel(field.name)"
+                (click)="togglePasswordVisibility(field.name)"
+              >
+                @if (isPasswordVisible(field.name)) {
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M3 3l18 18" />
+                    <path d="M10.5 5.7A11 11 0 0 1 12 5.5c6.4 0 10 6.5 10 6.5a18 18 0 0 1-3.5 4.3" />
+                    <path d="M6.3 6.8A17.7 17.7 0 0 0 2 12s3.6 6.5 10 6.5c1.7 0 3.2-.5 4.5-1.2" />
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                  </svg>
+                } @else {
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3.25" />
+                  </svg>
+                }
+              </button>
+            }
+          </app-input>
+        </div>
+      }
+
+      <div class="register__actions">
+        <app-button
+          class="register__submit"
+          type="submit"
+          [loading]="loading"
+          [disabled]="registered"
+        >
+          Crear cuenta
+        </app-button>
+        @if (loading) {
+          <app-spinner label="Creando tu cuenta…" />
+        }
+      </div>
+    </form>
+
+    <p class="register__footer">
+      ¿Ya tienes una cuenta?
+      <a routerLink="/auth/login">Inicia sesión</a>
+    </p>
+  </app-card>
+</section>

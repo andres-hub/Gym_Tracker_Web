@@ -1,0 +1,241 @@
+@if (theme$ | async; as theme) {
+  <div class="home-shell">
+    <aside class="home-shell__sidebar">
+      <a class="home-shell__logo-link" routerLink="/home" aria-label="Gym Tracker, ir al inicio">
+        <img
+          class="home-shell__logo"
+          [src]="
+            theme === 'dark'
+              ? '/assets/logos/logo-side-dark.png'
+              : '/assets/logos/logo-side-light.png'
+          "
+          alt="Gym Tracker"
+        />
+      </a>
+
+      <nav class="home-shell__nav" aria-label="Navegación principal">
+        <a
+          class="home-shell__nav-item"
+          routerLink="/home"
+          routerLinkActive="home-shell__nav-item--active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m3 10.5 9-7.5 9 7.5" />
+            <path d="M5.5 9.5V20h13V9.5" />
+            <path d="M9.5 20v-5.5h5V20" />
+          </svg>
+          Inicio
+        </a>
+        <a
+          class="home-shell__nav-item"
+          routerLink="/routines"
+          routerLinkActive="home-shell__nav-item--active"
+          ariaCurrentWhenActive="page"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="4" y="3.5" width="16" height="17" rx="2" />
+            <path d="M8 8h8M8 12h8M8 16h5" />
+          </svg>
+          Rutinas
+        </a>
+        <a
+          class="home-shell__nav-item"
+          routerLink="/workouts"
+          routerLinkActive="home-shell__nav-item--active"
+          ariaCurrentWhenActive="page"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M3 10v4" />
+            <path d="M6.5 7.5v9" />
+            <path d="M6.5 12h11" />
+            <path d="M17.5 7.5v9" />
+            <path d="M21 10v4" />
+          </svg>
+          Entrenamientos
+        </a>
+      </nav>
+
+      <div class="home-shell__footer">
+        <a
+          class="home-shell__nav-item home-shell__settings"
+          routerLink="/profile"
+          routerLinkActive="home-shell__nav-item--active"
+          ariaCurrentWhenActive="page"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-4v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.1v4H21a1.7 1.7 0 0 0-1.6 1Z"
+            />
+          </svg>
+          Configuración
+        </a>
+      </div>
+    </aside>
+
+    <div class="home-shell__body">
+      <header
+        class="home-shell__topbar"
+        [class.home-shell__topbar--contextual]="context() !== null"
+      >
+        @if (context(); as ctx) {
+          <div class="home-shell__context">
+            @if (ctx.backAction) {
+              <button
+                type="button"
+                class="home-shell__back"
+                [attr.aria-label]="ctx.backLabel"
+                (click)="ctx.backAction()"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m15 5-7 7 7 7" />
+                </svg>
+              </button>
+            } @else if (ctx.backLink && ctx.backLabel) {
+              <a
+                class="home-shell__back"
+                [routerLink]="ctx.backLink"
+                [attr.aria-label]="ctx.backLabel"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="m15 5-7 7 7 7" />
+                </svg>
+              </a>
+            }
+            <div class="home-shell__context-heading">
+              <h1
+                #contextTitle
+                class="home-shell__title"
+                id="home-shell-title"
+                tabindex="-1"
+              >
+                {{ ctx.title }}
+              </h1>
+              @if (ctx.subtitle) {
+                <p class="home-shell__subtitle">{{ ctx.subtitle }}</p>
+              }
+            </div>
+          </div>
+
+          @if (ctx.action; as action) {
+            <app-button
+              class="home-shell__action"
+              [disabled]="action.disabled ?? false"
+              [ariaLabel]="action.ariaLabel"
+              (click)="action.run()"
+            >
+              {{ action.label }}
+            </app-button>
+          }
+        }
+
+        @if (showGlobalActions) {
+          <button
+            type="button"
+            class="home-shell__logout"
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
+            (click)="logout()"
+          >
+            <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+              <path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" />
+              <path d="m16 8 4 4-4 4" />
+              <path d="M20 12H9" />
+            </svg>
+          </button>
+        }
+      </header>
+
+      <main
+        #shellMain
+        class="home-shell__content"
+        tabindex="-1"
+        [attr.aria-labelledby]="context() !== null ? 'home-shell-title' : null"
+      >
+        <ng-content />
+      </main>
+
+      <nav class="home-shell__bottom-nav" aria-label="Navegación principal móvil">
+        <a
+          class="home-shell__bottom-item"
+          routerLink="/home"
+          routerLinkActive="home-shell__bottom-item--active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m3 10.5 9-7.5 9 7.5" />
+            <path d="M5.5 9.5V20h13V9.5" />
+            <path d="M9.5 20v-5.5h5V20" />
+          </svg>
+          Inicio
+        </a>
+        <a
+          class="home-shell__bottom-item"
+          routerLink="/routines"
+          routerLinkActive="home-shell__bottom-item--active"
+          ariaCurrentWhenActive="page"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="4" y="3.5" width="16" height="17" rx="2" />
+            <path d="M8 8h8M8 12h8M8 16h5" />
+          </svg>
+          Rutinas
+        </a>
+        <a
+          class="home-shell__bottom-item"
+          routerLink="/workouts"
+          routerLinkActive="home-shell__bottom-item--active"
+          ariaCurrentWhenActive="page"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M3 10v4" />
+            <path d="M6.5 7.5v9" />
+            <path d="M6.5 12h11" />
+            <path d="M17.5 7.5v9" />
+            <path d="M21 10v4" />
+          </svg>
+          Entrenamientos
+        </a>
+        <a
+          class="home-shell__bottom-item"
+          routerLink="/profile"
+          routerLinkActive="home-shell__bottom-item--active"
+          ariaCurrentWhenActive="page"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-4v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.1v4H21a1.7 1.7 0 0 0-1.6 1Z"
+            />
+          </svg>
+          Configuración
+        </a>
+      </nav>
+    </div>
+  </div>
+}

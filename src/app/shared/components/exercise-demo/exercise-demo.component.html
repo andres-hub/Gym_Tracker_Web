@@ -1,0 +1,23 @@
+@if (entry) {
+  <figure class="exercise-demo" [style.max-width]="maxWidth">
+    @if (playable) {
+      <div
+        #sheet
+        class="exercise-demo__sheet"
+        role="img"
+        [attr.aria-label]="entry.name"
+        [style.aspect-ratio]="aspectRatio"
+      ></div>
+    } @else if (posterUrl) {
+      <img
+        class="exercise-demo__poster"
+        [src]="posterUrl"
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+        [style.max-width]="maxWidth"
+      />
+    }
+  </figure>
+}

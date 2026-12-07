@@ -1,0 +1,52 @@
+@if (theme$ | async; as theme) {
+  <button
+    type="button"
+    class="theme-toggle"
+    [attr.aria-pressed]="theme === 'dark'"
+    [attr.aria-label]="theme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+    title="Cambiar tema"
+    (click)="themeService.toggleTheme()"
+  >
+    <span
+      class="theme-toggle__seg"
+      [class.theme-toggle__seg--on]="theme === 'dark'"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        focusable="false"
+      >
+        <circle cx="12" cy="12" r="4" />
+        <path
+          d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.2 5.2 7 7M17 17l1.8 1.8M18.8 5.2 17 7M7 17l-1.8 1.8"
+        />
+      </svg>
+    </span>
+    <span
+      class="theme-toggle__seg"
+      [class.theme-toggle__seg--on]="theme !== 'dark'"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        focusable="false"
+      >
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </svg>
+    </span>
+  </button>
+}

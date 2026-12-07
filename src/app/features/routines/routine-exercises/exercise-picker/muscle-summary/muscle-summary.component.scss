@@ -1,0 +1,83 @@
+@use '../../../../../../styles/mixins' as ds;
+
+// Resumen del músculo activo — ANG-036/D11. Sustituye la antigua fila de chips
+// de la lista: solo muestra el músculo elegido y las acciones.
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.muscle-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.muscle-summary__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--color-brand-primary) 55%, transparent);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-brand-primary) 10%, var(--color-bg-surface));
+  color: var(--color-text-primary);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.exercise-picker__change {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  background-color: transparent;
+  color: var(--color-brand-primary);
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-brand-primary-hover);
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+}
+
+.exercise-picker__change-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.exercise-picker__clear {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-text-primary);
+  }
+
+  &:focus-visible {
+    @include ds.focus-ring;
+  }
+}

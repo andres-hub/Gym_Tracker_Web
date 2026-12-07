@@ -1,0 +1,12 @@
+<div class="workout-exercise-animation__slot">
+  @if (hasDemo) {
+    <div
+      class="workout-exercise-animation__demo"
+      [style.inline-size]="demoMaxWidth(demoEntry)"
+    >
+      <app-exercise-demo [slug]="demoSlug" [maxWidth]="demoMaxWidth(demoEntry)" />
+    </div>
+  } @else {
+    <app-mascot-animation class="workout-exercise-animation__mascot" />
+  }
+</div>

@@ -1,0 +1,125 @@
+@if (themeService.theme$ | async; as theme) {
+  <div class="auth-layout" [class.auth-layout--dark]="theme === 'dark'">
+    <aside class="auth-layout__panel">
+      <img
+        class="auth-layout__logo"
+        [src]="
+          theme === 'dark'
+            ? '/assets/logos/logo-side-dark.png'
+            : '/assets/logos/logo-side-light.png'
+        "
+        alt="Gym Tracker"
+      />
+
+      <p class="auth-layout__tagline">
+        Tu progreso,<br />
+        <span class="auth-layout__tagline-accent">tu mejor versión.</span>
+      </p>
+
+      <div class="auth-layout__stage">
+        @switch (mascotKind$ | async) {
+          @case ('login') {
+            <!-- ANG-020 (D1): cruce de brazos, una sola ejecución. -->
+            <app-mascot-arms-crossed
+              class="auth-layout__mascot-animated"
+              [downSrc]="loginMascot.downSrc"
+              [upSrc]="loginMascot.upSrc"
+              [delay]="loginMascot.delay"
+              [duration]="loginMascot.duration"
+              aria-hidden="true"
+            />
+          }
+          @case ('register') {
+            <!-- ANG-021: pulgar arriba, una sola ejecución (D6). -->
+            <app-mascot-two-pose
+              class="auth-layout__mascot-animated"
+              [downSrc]="registerMascot.downSrc"
+              [upSrc]="registerMascot.upSrc"
+              [delay]="registerMascot.delay"
+              [duration]="registerMascot.duration"
+              aria-hidden="true"
+            />
+          }
+          @default {
+            <img
+              class="auth-layout__mascot"
+              src="/assets/mascot/mascot-standing.png"
+              alt=""
+              aria-hidden="true"
+            />
+          }
+        }
+
+        <ul class="auth-layout__bullets">
+          <li class="auth-layout__bullet">
+            <span class="auth-layout__bullet-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                focusable="false"
+              >
+                <path d="M3 10v4" />
+                <path d="M6.5 7.5v9" />
+                <path d="M6.5 12h11" />
+                <path d="M17.5 7.5v9" />
+                <path d="M21 10v4" />
+              </svg>
+            </span>
+            Entrena
+          </li>
+          <li class="auth-layout__bullet">
+            <span class="auth-layout__bullet-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                focusable="false"
+              >
+                <path d="M4 4v14a2 2 0 0 0 2 2h14" />
+                <path d="M8 20v-3.5" />
+                <path d="M12 20v-7" />
+                <path d="M16 20v-10.5" />
+              </svg>
+            </span>
+            Progresa
+          </li>
+          <li class="auth-layout__bullet">
+            <span class="auth-layout__bullet-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                focusable="false"
+              >
+                <circle cx="12" cy="12" r="8.25" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none" />
+              </svg>
+            </span>
+            Supera tus límites
+          </li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="auth-layout__content">
+      <router-outlet />
+    </main>
+  </div>
+}

@@ -1,0 +1,140 @@
+@use '../../../../styles/mixins' as ds;
+
+// Detalle de entrenamiento — ANG-018 (D1b/D5a) y ANG-024 (T-ANG024-12).
+// La experiencia de ANG-018 se mantiene: el usuario recorre verticalmente todas
+// las series de un slide. En modo viewport ese desplazamiento se acota al área
+// de contenido (la raíz de esta pantalla), sin cabecera fija y sin scroll por
+// slide; el documento no desplaza. En móvil/emergencia se conserva el scroll de
+// página. El carrusel horizontal sigue intacto (swipe y teclado).
+
+:host {
+  display: block;
+}
+
+.workout-detail {
+  width: 100%;
+  // Misma columna centrada que el listado de rutinas y el historial.
+  max-width: 46rem;
+  margin-inline: auto;
+  padding-block-end: 6rem;
+}
+
+.workout-detail__summary-link {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: var(--space-3);
+}
+
+.workout-detail__carousel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+}
+
+.workout-detail__position {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-medium);
+}
+
+// Barra de segmentos decorativa: la posición accesible se anuncia por texto.
+.workout-detail__segments {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-1);
+  max-width: 12rem;
+}
+
+.workout-detail__segment {
+  flex: 1 1 0;
+  height: 0.375rem;
+  border-radius: var(--radius-full);
+  background-color: var(--color-border-default);
+}
+
+.workout-detail__segment--active {
+  background: var(--gradient-brand);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-brand-accent) 40%, transparent);
+}
+
+.workout-detail__carousel {
+  overflow-x: clip;
+  touch-action: pan-y;
+  border-radius: var(--radius-md);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-border-focus);
+    outline-offset: 2px;
+  }
+}
+
+.workout-detail__track {
+  display: flex;
+  align-items: flex-start;
+  transition: transform var(--duration-normal) var(--easing-standard);
+
+  @include ds.reduced-motion;
+}
+
+.workout-detail__track--dragging {
+  transition: none;
+}
+
+.workout-detail__slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  padding-block-end: var(--space-1);
+}
+
+.workout-detail__animation {
+  --workout-animation-slot: 11rem;
+  display: block;
+  margin-block-end: var(--space-4);
+}
+
+.workout-detail__exercise-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-block-end: var(--space-4);
+}
+
+.workout-detail__exercise-name {
+  margin: 0;
+  font-size: var(--font-size-h3);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.workout-detail__exercise-meta {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+@include ds.md {
+  .workout-detail {
+    padding-block-end: 4rem;
+  }
+}
+
+// ANG-024 (D1/T-ANG024-12): scroll vertical acotado al contenido. La cabecera
+// no se fija; el carrusel conserva su `overflow-x: clip` y su `touch-action`.
+@include ds.md-viewport {
+  :host {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .workout-detail {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
